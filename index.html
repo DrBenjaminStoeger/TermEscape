@@ -1,0 +1,1794 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>TermFit 7</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Sora:wght@500;700;800&family=STIX+Two+Text:ital,wght@1,500&display=swap" rel="stylesheet">
+<style>
+/* Layout: Heftseite mit Karopapier; Aufgabe links, Antwort und Tastatur rechts (Tablet quer), untereinander (hochkant/Handy) */
+:root{
+  --bg:#eef2f7; --paper:#ffffff; --grid:#e2e8f1; --ink:#162033; --muted:#566079; --line:#cbd5e3;
+  --accent:#2a3fbd; --on-accent:#ffffff; --accent-soft:#e3e8ff;
+  --hl1:#ffe27a; --hl2:#b9eed1; --hl3:#ffc6dc; --hl4:#c3e0ff;
+  --ok:#0f7a4f; --ok-bg:#dcf4e8; --bad:#b4322a; --bad-bg:#fde5e2; --info-bg:#eef1f6; --tip:#fff4c2; --tip-ink:#4d3d00; --gold:#e3a008;
+  --key:#ffffff; --keyop:#e6ebff; --keyvar:#fff0c9; --shade:#c3cddc;
+  --display:"Sora","Segoe UI",system-ui,sans-serif; --body:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,Arial,sans-serif; --math:"STIX Two Text","Cambria Math",Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10151e; --paper:#171e2a; --grid:#212a39; --ink:#e7ecf5; --muted:#9ba7bb; --line:#323d52;
+  --accent:#9aaeff; --on-accent:#0f1530; --accent-soft:#232c52;
+  --hl1:#6a5713; --hl2:#1c5a40; --hl3:#6b2947; --hl4:#1f4a74;
+  --ok:#5fd6a1; --ok-bg:#16392b; --bad:#ff9d93; --bad-bg:#47221f; --info-bg:#1f2735; --tip:#423a17; --tip-ink:#ffe9a3; --gold:#ffcf4a;
+  --key:#1e2735; --keyop:#232c52; --keyvar:#3d3518; --shade:#0a0e15; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151e; --paper:#171e2a; --grid:#212a39; --ink:#e7ecf5; --muted:#9ba7bb; --line:#323d52;
+  --accent:#9aaeff; --on-accent:#0f1530; --accent-soft:#232c52;
+  --hl1:#6a5713; --hl2:#1c5a40; --hl3:#6b2947; --hl4:#1f4a74;
+  --ok:#5fd6a1; --ok-bg:#16392b; --bad:#ff9d93; --bad-bg:#47221f; --info-bg:#1f2735; --tip:#423a17; --tip-ink:#ffe9a3; --gold:#ffcf4a;
+  --key:#1e2735; --keyop:#232c52; --keyvar:#3d3518; --shade:#0a0e15; color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{font-size:17px;-webkit-text-size-adjust:100%}
+@media (min-width:760px){html{font-size:18px}}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.45;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#app{max-width:1200px;margin:0 auto;padding-block:16px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-user-select:none;user-select:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.mt{font-family:var(--math);font-size:1.12em;white-space:normal}
+.mt i{font-style:italic;font-weight:500}
+.mt sup{font-size:.68em;line-height:0;font-style:normal}
+.mt .op{margin:0 .28em}
+.mt .dot{margin:0 .12em}
+.hl{border-radius:.25em;padding:0 .12em}
+.hl1{background:var(--hl1)}.hl2{background:var(--hl2)}.hl3{background:var(--hl3)}.hl4{background:var(--hl4)}
+.paper{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.small{font-size:.85rem;color:var(--muted)}
+.warn{margin-top:10px;background:var(--bad-bg);color:var(--bad);padding:8px 12px;border-radius:10px;font-size:.9rem}
+
+/* Buttons */
+.btn{min-height:50px;padding:0 20px;border-radius:12px;font-weight:700;background:var(--paper);border:1.5px solid var(--line);box-shadow:0 3px 0 var(--shade)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shade)}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn.small{min-height:42px;padding:0 14px;font-size:.9rem}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.wide{width:100%}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.actions .btn{flex:1 1 140px}
+.actions.col{flex-direction:column}
+.actions.col .btn{flex:0 0 auto}
+
+/* Start */
+.hero{display:grid;gap:20px;align-items:center;margin-bottom:28px}
+@media (min-width:820px){.hero{grid-template-columns:1.15fr 1fr}}
+.eyebrow{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.hero h1{font-size:clamp(2.6rem,7vw,4rem);font-weight:800;letter-spacing:-.03em;margin:4px 0 8px}
+.lead{color:var(--muted);max-width:34em}
+.stats{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:16px}
+.stats div{display:flex;flex-direction:column}
+.stats b{font-family:var(--display);font-size:1.6rem;font-variant-numeric:tabular-nums}
+.stats span{font-size:.82rem;color:var(--muted)}
+.rankbar{height:8px;border-radius:4px;background:var(--line);margin-top:14px;max-width:360px;overflow:hidden}
+.rankbar span{display:block;height:100%;background:var(--gold)}
+.hero .btn.primary{margin-top:16px}
+.herofig{border:1.5px solid var(--line);border-radius:6px;padding:22px 18px;display:grid;gap:10px;font-size:1.3rem;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;font-family:var(--math)}
+.herofig i{font-style:italic}.herofig sup{font-size:.68em;line-height:0}.herofig .op{margin:0 .25em}
+.hf2,.hf3{padding-left:.6em}
+.sec{margin-top:30px}
+.sechead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:14px}
+.sechead h2{font-size:1.35rem}.sechead p{color:var(--muted);font-size:.9rem}
+.path{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.stc,.trc{display:flex;flex-direction:column;gap:3px;text-align:left;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px 12px;box-shadow:0 3px 0 var(--shade);min-height:150px}
+.stc:active,.trc:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shade)}
+.stc.full{border-color:var(--gold)}
+.stn{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.stt{font-family:var(--display);font-weight:700;font-size:1.1rem;line-height:1.2}
+.sts{font-size:.88rem;color:var(--muted)}
+.stf{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px}
+.plan{font-size:.78rem;color:var(--muted)}
+.stp{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}
+.stp span{display:block;height:100%;background:var(--accent)}
+.stars{letter-spacing:2px}
+.star{color:var(--line);font-size:1.15rem}.star.on{color:var(--gold)}
+.train{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.trc{min-height:120px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.badge{display:grid;grid-template-columns:34px 1fr;column-gap:10px;align-items:center;border:1.5px dashed var(--line);border-radius:12px;padding:10px;font-size:.8rem;color:var(--muted)}
+.badge .bdg{grid-row:span 2;width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700}
+.badge b{color:var(--ink);font-size:.92rem}
+.badge.on{border-style:solid;border-color:var(--gold);background:var(--paper)}
+.badge.on .bdg{background:var(--gold);border-color:var(--gold);color:var(--paper)}
+.foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:34px}
+.grow{flex:1}
+
+/* Station */
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.back{width:48px;height:48px;border-radius:50%;background:var(--paper);border:1.5px solid var(--line);font-size:1.3rem;flex:none}
+.tt{flex:1;min-width:0}.tt span{font-size:.8rem;color:var(--muted)}
+.tt h1{font-size:clamp(1.2rem,3.2vw,1.65rem);font-weight:800}
+.score{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:6px;margin-bottom:14px;border-bottom:1.5px solid var(--line)}
+.tab{padding:10px 18px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1.5px;min-height:48px}
+.tab.on{color:var(--ink);border-bottom-color:var(--accent)}
+.box{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:16px}
+.box h2{font-size:1.1rem;margin-bottom:10px}
+.boxhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.boxhead h2{margin:0}
+.learn{display:grid;gap:14px}
+@media (min-width:900px){.learn{grid-template-columns:1fr 1fr;align-items:start}}
+.lcol{display:grid;gap:14px;min-width:0}
+dl{margin:0;display:grid;gap:6px}
+dt{font-weight:700}dd{margin:0 0 6px;color:var(--muted)}
+.rules{display:grid;gap:8px;margin-top:12px}
+.rule{display:grid;gap:2px;background:var(--accent-soft);border-radius:10px;padding:8px 12px}
+.rule>span:first-child{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--accent)}
+.rule .mt{font-size:1.2rem}
+.cap{font-size:.85rem;color:var(--muted);margin-top:8px}
+.note{margin-top:10px;font-weight:700}
+.steps{display:grid;gap:6px;margin:6px 0 12px;font-size:1.15rem}
+.srow{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.srow .sm{white-space:nowrap}
+.srow .why{font-size:.82rem;color:var(--muted);font-family:var(--body)}
+.srow.first .sm{padding-left:.75em}
+.opts{display:grid;gap:8px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt{display:flex;align-items:center;gap:10px;text-align:left;min-height:56px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--paper);font-size:1.02rem}
+.opt.big{justify-content:center;font-weight:700;font-size:1.1rem}
+.opt.sel{border-color:var(--accent)}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg)}
+.opt.dim{opacity:.45;text-decoration:line-through}
+.q{font-weight:700;font-size:1.08rem;margin-bottom:10px}
+
+/* Üben */
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.lvl{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--paper);font-size:.88rem;font-weight:700;min-height:64px}
+.lvl.on{border-color:var(--accent);background:var(--accent-soft)}
+.lvl.done{border-color:var(--gold)}
+.dots{display:flex;gap:4px}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--line);display:block}
+.dots i.f{background:var(--gold)}
+@media (max-width:520px){.lvl span:first-child{font-size:.78rem}}
+.practice{display:grid;gap:14px}
+@media (min-width:900px){.practice{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}.anscol{position:sticky;top:calc(env(safe-area-inset-top,0px) + 10px)}}
+.taskcol,.anscol{min-width:0;display:grid;gap:12px}
+.taskcard{border:1.5px solid var(--line);border-radius:6px;padding:16px;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.bigterm{font-size:clamp(1.4rem,3.6vw,2rem);text-align:center;padding:10px 0;overflow-x:auto}
+.bigterm.sm{font-size:1.25rem;text-align:left;padding:6px 0}
+.wrongpart .mt{text-decoration:underline wavy var(--bad);text-underline-offset:6px}
+.center{text-align:center}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:1.5rem;text-align:center}
+.pair>div{background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:10px}
+.lbl{display:block;font-family:var(--body);font-size:.75rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.ctx{font-size:1.05rem;margin-bottom:8px}
+.ctx i{font-family:var(--math)}
+.mine{margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--ok-bg);font-size:1.15rem}
+.mine span{font-size:.8rem;color:var(--muted);font-family:var(--body);margin-right:8px}
+.hint{background:var(--tip);color:var(--tip-ink);border-radius:12px;padding:10px 14px}
+.hint>b{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}
+.hint .cap{color:var(--tip-ink);opacity:.85}
+.sol{background:var(--paper);border:1.5px solid var(--ok);border-radius:12px;padding:12px 14px}
+.sol h3{font-size:1rem;margin-bottom:4px}
+.ansline{display:flex;align-items:center;gap:8px;min-height:68px;padding:8px 14px;border:2px solid var(--accent);border-radius:12px;background:var(--paper);font-size:1.6rem;overflow-x:auto}
+.ansline.ok{border-color:var(--ok);background:var(--ok-bg)}
+.ansline.badl{border-color:var(--bad);background:var(--bad-bg)}
+.eqs{color:var(--muted);font-family:var(--math)}
+.tv{font-family:var(--math);white-space:nowrap}
+.tv i{font-style:italic;font-weight:500}.tv sup{font-size:.68em;line-height:0}.tv .op{margin:0 .25em}.tv .dot{margin:0 .1em}
+.ph2{font-family:var(--body);font-size:1rem;color:var(--muted)}
+.ph{color:var(--accent)}
+.caret{width:2px;height:1.1em;background:var(--accent);animation:blink 1s steps(2) infinite;flex:none}
+@keyframes blink{50%{opacity:0}}
+.kp{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.kp.num{grid-template-columns:repeat(3,1fr);max-width:320px}
+.kp.num .del{grid-column:span 3}
+.key{height:56px;border-radius:12px;background:var(--key);border:1.5px solid var(--line);box-shadow:0 3px 0 var(--shade);font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums}
+.key:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shade)}
+.key.op{background:var(--keyop)}
+.key.var{background:var(--keyvar);font-family:var(--math);font-size:1.5rem}
+.key.var i{font-weight:500}
+.key sup{font-size:.6em}
+.key.del{font-size:1.2rem}
+@media (max-width:420px){.key{height:50px;font-size:1.15rem}.kp{gap:5px}}
+.fb{border-radius:12px;padding:10px 14px}
+.fb.ok{background:var(--ok-bg);border-left:5px solid var(--ok)}
+.fb.bad{background:var(--bad-bg);border-left:5px solid var(--bad)}
+.fb.info{background:var(--info-bg);border-left:5px solid var(--muted)}
+.fb .pts{float:right;font-weight:700;color:var(--ok);margin-left:10px}
+.probe{margin-top:8px;font-size:.92rem}
+.probe i{font-family:var(--math)}
+.ask{border:2px solid var(--gold);background:var(--tip);color:var(--tip-ink);border-radius:14px;padding:14px;margin-top:4px}
+.ask h3{font-size:1.15rem}.ask p{margin-top:6px}.ask .small{color:var(--tip-ink)}
+.ask ul{margin:4px 0 0;padding-left:1.2em}
+.ask .btn{color:var(--ink)}.ask .btn.primary{color:var(--on-accent)}.ask .btn.danger{color:var(--bad)}
+
+/* Bilder */
+.gridwrap{overflow-x:auto;margin-top:6px}
+.gt{border-collapse:separate;border-spacing:4px;font-size:1.15rem;margin:0 auto}
+.gt th{font-weight:400;padding:6px 10px;color:var(--muted)}
+.gt th.corner{color:var(--line)}
+.gt td{background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:10px 14px;text-align:center;min-width:64px}
+.gt td.hl1{background:var(--hl1)}.gt td.hl2{background:var(--hl2)}.gt td.hl3{background:var(--hl3)}.gt td.hl4{background:var(--hl4)}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;justify-content:center;margin-top:6px}
+.cgroup{display:flex;gap:4px;padding:4px;border:1.5px dashed var(--line);border-radius:10px}
+.chip{width:38px;height:38px;border-radius:8px;background:var(--hl4);display:grid;place-items:center;font-family:var(--math);font-size:1.3rem}
+.cdot{font-size:1.4rem;color:var(--muted)}
+.lupe .sl,.sqctl .sl{display:grid;gap:4px;margin-bottom:8px}
+.sl span{font-family:var(--math);font-size:1.1rem}
+input[type=range]{width:100%;height:36px;accent-color:var(--accent)}
+.lt{border-collapse:collapse;font-size:1.05rem;width:100%}
+.lt th{font-size:.75rem;color:var(--muted);text-align:left;padding:4px 6px}
+.lt td{padding:6px;border-top:1px solid var(--line)}
+.lt .num{font-variant-numeric:tabular-nums;font-weight:700}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.78rem;font-weight:700}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.sqbox{display:grid;gap:12px}
+@media (min-width:560px){.sqbox{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}}
+.sq,.rectv{width:100%;max-width:340px;height:auto;display:block;margin:0 auto}
+.sq .f1,.rectv .f1{fill:var(--hl4);stroke:var(--ink);stroke-width:1.5}
+.sq .f2,.rectv .f2{fill:var(--hl1);stroke:var(--ink);stroke-width:1.5}
+.sq .f3{fill:var(--hl2);stroke:var(--ink);stroke-width:1.5}
+.rectv .dash{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:4 4}
+.rectv .old{fill:var(--hl4);stroke:var(--ink);stroke-dasharray:4 4}
+.sl1{font-family:var(--math);font-style:italic;font-size:18px;text-anchor:middle;fill:var(--ink)}
+.sl2{font-family:var(--math);font-style:italic;font-size:15px;fill:var(--ink)}
+.sl3{font-family:var(--body);font-size:12px;text-anchor:middle;fill:var(--muted)}
+.sqeq{font-family:var(--math);font-size:1rem;margin-top:6px;font-variant-numeric:tabular-nums}
+.sachvis{margin-top:8px}
+
+/* Training */
+.bprog{display:flex;gap:6px;margin-bottom:12px}
+.bprog i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.bprog i.f{background:var(--accent)}.bprog i.c{background:var(--gold)}
+.endbox{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:22px;text-align:center;margin-bottom:14px}
+.endbox .big{font-family:var(--display);font-size:2rem;font-weight:800;margin-bottom:6px}
+.lead2{color:var(--muted);margin-bottom:12px}
+.memo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:600px){.memo{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:900px){.memo{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.mc{min-height:86px;border-radius:12px;border:2px solid var(--line);background:var(--paper);box-shadow:0 3px 0 var(--shade);font-size:clamp(1rem,2.4vw,1.25rem);padding:8px;overflow-wrap:anywhere}
+.mc.sel{border-color:var(--accent);background:var(--accent-soft)}
+.mc.ok{border-color:var(--ok);background:var(--ok-bg);opacity:.7;box-shadow:none}
+.mc.bad{border-color:var(--bad);background:var(--bad-bg);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+/* Overlay, Hinweis */
+.ov{position:fixed;inset:0;background:rgba(8,12,22,.6);display:flex;align-items:center;justify-content:center;z-index:20;padding-block:calc(16px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sheet{background:var(--paper);color:var(--ink);border-radius:18px;padding:22px;max-width:640px;width:100%;max-height:100%;overflow:auto;border:1.5px solid var(--line)}
+.sheet h2{font-size:1.5rem;margin-bottom:6px}.sheet h3{font-size:1.02rem;margin-top:16px}
+.sheet ul{margin:6px 0 0;padding-left:1.2em}.sheet li{margin:4px 0}.sheet p{margin-top:4px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:999px;font-weight:700;z-index:30;max-width:92vw;text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* v2: Labor */
+.stc.vault{border-style:dashed;border-color:var(--gold);background:var(--tip);color:var(--tip-ink)}
+.stc.vault .sts,.stc.vault .plan,.stc.vault .stn{color:var(--tip-ink)}
+.keys{display:inline-flex;gap:3px}
+.kp1{width:24px;height:24px;color:var(--line);display:inline-block}.kp1 svg{width:100%;height:100%;display:block}
+.kp1.on{color:var(--gold)}
+.segs{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:14px}
+.seg{text-align:left;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--paper);font-weight:700;font-size:.9rem;min-height:56px}
+.seg span{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.seg.on{border-color:var(--accent);background:var(--accent-soft)}.seg.done span{color:var(--ok)}
+.ltxt{font-size:1.04rem;line-height:1.55;max-width:38em}
+.rl{font-size:1.05rem}
+.claim{margin:6px 0 0;padding:10px 14px;border-left:5px solid var(--accent);background:var(--paper);border-radius:0 10px 10px 0;font-size:1.08rem}
+.phs{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--accent);color:var(--on-accent);border-radius:999px;padding:2px 9px;margin-right:8px;vertical-align:2px}
+.rhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:12px}
+.rbar{display:flex;gap:6px;flex:0 0 auto}
+.rbar i{width:34px;height:10px;border-radius:5px;background:var(--line);display:block}
+.rbar.wide{margin-bottom:12px}.rbar.wide i{flex:1;width:auto}
+.rbar i.f{background:var(--ok)}.rbar i.f2{background:var(--accent)}.rbar i.x{background:var(--bad)}.rbar i.c{background:var(--gold)}
+.levels .lvl .small{font-weight:400}
+/* Bausteine */
+.tbox{display:grid;gap:10px}
+.trow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tarrow{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);min-width:7.5em}
+.tiles{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
+.tg{display:flex;flex-wrap:wrap;align-items:flex-end;gap:3px;padding:4px;border-radius:8px;border:1.5px dashed var(--line)}
+.tl{display:inline-grid;place-items:center;border:1.5px solid var(--ink);background:var(--hl4);font-family:var(--math);font-size:.8rem;border-radius:3px}
+.tl i{font-style:italic}.tl sup{font-size:.7em;line-height:0}
+.tl-sq{width:46px;height:46px}.tl-bar{width:16px;height:46px;writing-mode:horizontal-tb}.tl-u{width:16px;height:16px}.tl-rc{width:46px;height:30px}.tl-gen{min-width:40px;height:30px;padding:0 4px}
+.tl.many{width:auto;height:30px;padding:0 8px}
+.tl.neg{background:var(--hl3);border-color:var(--bad)}
+.tl.sm{width:14px;height:14px}.tl-bar.sm{width:7px;height:16px}
+.tleg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.tcmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tcmp>div{display:grid;gap:6px;align-content:start;background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:10px}
+.tcmp .lbl{font-size:1.1rem;text-transform:none;letter-spacing:0;color:var(--ink)}
+/* Fehler finden */
+.slist{display:grid;gap:6px;margin-top:4px}
+.lrow{display:flex;align-items:baseline;gap:10px;text-align:left;font-size:1.25rem;padding:8px 12px;border-radius:10px;border:2px solid transparent;background:var(--paper)}
+.lrow .ln{font-family:var(--body);font-size:.72rem;font-weight:700;color:var(--muted);min-width:4.2em;text-transform:uppercase;letter-spacing:.04em}
+.lrow.tap{border-color:var(--line);box-shadow:0 3px 0 var(--shade);min-height:52px}
+.lrow.tried{border-color:var(--bad);background:var(--bad-bg)}
+.lrow.badline{border-color:var(--bad);background:var(--bad-bg)}
+.lrow.badline .mt{text-decoration:underline wavy var(--bad);text-underline-offset:6px}
+/* Lücken */
+.gapline{font-size:clamp(1.4rem,3.4vw,1.9rem);text-align:center;padding:14px 8px;background:var(--paper);border:2px solid var(--accent);border-radius:12px;line-height:2.1;overflow-x:auto}
+.gapb{display:inline-flex;align-items:center;justify-content:center;min-width:2.2em;min-height:1.5em;padding:0 .3em;margin:0 .15em;border:2px dashed var(--accent);border-radius:8px;background:var(--accent-soft);font-family:var(--math);vertical-align:middle;font-size:.95em}
+.gapb i{font-style:italic}.gapb sup{font-size:.68em;line-height:0}
+.gapb.on{border-style:solid;box-shadow:0 0 0 3px var(--accent-soft)}
+.gapb.ok{border:2px solid var(--ok);background:var(--ok-bg)}
+.gapb.bad{border:2px solid var(--bad);background:var(--bad-bg)}
+.gsup{font-size:.6em;vertical-align:1.1em}.gsup .gapb{min-width:1.6em}
+.gnum{font-family:var(--body);font-size:.6em;color:var(--accent);font-weight:700}
+/* Auswahl, Zuordnen */
+.opt .tag{margin-left:auto;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ok);font-family:var(--body)}
+.opt .tag.bad{color:var(--bad)}
+.opt.okline{border-color:var(--ok);border-style:dashed}
+.selg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.sitem{font-size:1.2rem}
+.box2{width:24px;height:24px;flex:none;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-size:.9rem;font-family:var(--body)}
+.sitem.sel .box2{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.sitem.sel{border-color:var(--accent)}
+.matchg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mcol{display:grid;gap:8px;align-content:start}
+.mitem{min-height:60px;font-size:1.05rem}
+.mn{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:700;background:var(--line);color:var(--ink);font-family:var(--body)}
+.mn.e{background:transparent;border:2px dashed var(--line)}
+.mitem.c1{border-color:#c79a00}.mitem.c1 .mn{background:var(--hl1)}
+.mitem.c2{border-color:#2f9a6a}.mitem.c2 .mn{background:var(--hl2)}
+.mitem.c3{border-color:#c2466f}.mitem.c3 .mn{background:var(--hl3)}
+.mitem.c4{border-color:#3577c0}.mitem.c4 .mn{background:var(--hl4)}
+.mitem.sel{box-shadow:0 0 0 3px var(--accent);border-color:var(--accent)}
+.mitem.ok{background:var(--ok-bg)}.mitem.bad{border-color:var(--bad);background:var(--bad-bg)}
+/* Rückmeldung, eigene Antwort */
+.fb ul{margin:6px 0 0;padding-left:1.2em}.fb li{margin:3px 0}
+.dchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.dchip{display:inline-flex;flex-direction:column;align-items:center;padding:4px 10px;border-radius:10px;border:2px solid;background:var(--paper);font-size:1.05rem}
+.dchip small{font-family:var(--body);font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.dchip.ok{border-color:var(--ok)}.dchip.ok small{color:var(--ok)}
+.dchip.bad{border-color:var(--bad)}.dchip.bad small{color:var(--bad)}
+.trap{margin-top:6px;font-weight:700}
+.own{border:2px solid var(--bad);background:var(--bad-bg);border-radius:12px;padding:12px 14px}
+.own h3{font-size:1rem;margin-bottom:6px;color:var(--bad)}
+.ownline{font-size:1.25rem;padding:6px 10px;background:var(--paper);border-radius:8px;display:inline-block;text-decoration:line-through;text-decoration-color:var(--bad);text-decoration-thickness:2px}
+.owncom{margin-top:8px}.owncom p{margin-top:4px}
+.whyl{margin:6px 0 0;padding-left:1.2em}.whyl li{margin:4px 0}
+.whyl li.okc{color:var(--ok)}.whyl li.badc{color:var(--bad)}
+.own .whyl{text-decoration:none}
+.gotkey{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;color:var(--ink);margin:4px 0 8px}
+.gotkey svg{width:30px;height:30px;color:var(--gold)}
+.reslist{list-style:none;margin:12px auto 0;padding:0;max-width:420px;text-align:left;display:grid;gap:6px}
+.reslist li{display:flex;gap:10px;align-items:baseline;padding:6px 10px;border-radius:8px;background:var(--info-bg)}
+.reslist li span{font-weight:700;width:1.2em}.reslist li em{margin-left:auto;font-style:normal;font-size:.82rem;color:var(--muted)}
+.reslist li.ok1 span,.reslist li.ok span{color:var(--ok)}.reslist li.rev span{color:var(--bad)}
+@media (max-width:520px){.tcmp,.matchg{grid-template-columns:1fr 1fr;gap:6px}.mitem{font-size:.95rem;padding:8px}.lrow{font-size:1.1rem}}
+.mt .gap{display:inline-block;width:1em;height:1em;border:1.5px dashed currentColor;border-radius:3px;vertical-align:-.15em;margin:0 .08em}
+.small2{font-size:.9rem;color:var(--muted)}
+.hero h1{font-size:clamp(2.3rem,5.4vw,3.3rem)}
+.mission{background:var(--tip);color:var(--tip-ink);border-radius:12px;padding:10px 14px;margin:-4px 0 14px;font-size:.95rem}
+/* v3: eine Spalte */
+@media (min-width:900px){.learn{grid-template-columns:1fr}.practice{grid-template-columns:1fr}.anscol{position:static}}
+.kp{max-width:680px;margin-inline:auto;width:100%}
+.otx{display:inline;min-width:0}
+.prods{display:grid;gap:8px}.prodh{font-size:1.2rem}
+.prodl{display:flex;flex-wrap:wrap;gap:6px}
+.pc{padding:5px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--paper);font-size:1.05rem}
+.pc.hl1{background:var(--hl1)}.pc.hl2{background:var(--hl2)}.pc.hl3{background:var(--hl3)}.pc.hl4{background:var(--hl4)}
+.kp .key.nav{grid-column:span 3;height:48px}
+.ansline .tv{white-space:nowrap;overflow-x:auto;cursor:text;flex:1;min-width:0;align-self:stretch;display:flex;align-items:center}
+.ck{display:inline-block;padding:0 1px}
+.bigterm{white-space:nowrap}
+.bigterm.long{font-size:clamp(1.15rem,2.8vw,1.6rem)}
+</style>
+<div id="app"></div>
+<script>
+'use strict';
+/* =====================================================================
+   RECHENKERN: rationale Zahlen, Polynome, Parser, Formprüfung, Darstellung
+   ===================================================================== */
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a||1;}
+function Q(n,d){if(d===undefined)d=1;if(d<0){n=-n;d=-d;}var g=gcd(n,d);return {n:n/g,d:d/g};}
+function qadd(a,b){return Q(a.n*b.d+b.n*a.d,a.d*b.d);}
+function qmul(a,b){return Q(a.n*b.n,a.d*b.d);}
+function qneg(a){return Q(-a.n,a.d);}
+function qdiv(a,b){return Q(a.n*b.d,a.d*b.n);}
+function qeq(a,b){return a.n===b.n&&a.d===b.d;}
+function qval(a){return a.n/a.d;}
+function qstr(a){
+  var n=Math.abs(a.n);
+  if(a.d===1)return String(n);
+  var d=a.d;while(d%2===0)d/=2;while(d%5===0)d/=5;
+  if(d===1)return String(n/a.d).replace('.',',');
+  return n+':'+a.d;
+}
+function numStr(v){ /* Dezimalzahl für Anzeige */
+  if(!isFinite(v))return '–';
+  var r=Math.round(v*1000)/1000;return String(r).replace('.',',').replace('-','−');
+}
+
+/* ---------- Polynome: {schlüssel:{c:Q, ex:{var:exp}}} ---------- */
+function mkey(ex){return Object.keys(ex).filter(function(v){return ex[v]>0;}).sort().map(function(v){return ex[v]>1?v+'^'+ex[v]:v;}).join('');}
+function pnum(q){var r={};if(q.n!==0)r['']={c:q,ex:{}};return r;}
+function pvar(v){var ex={};ex[v]=1;var r={};r[v]={c:Q(1),ex:ex};return r;}
+function padd(p,q,s){
+  var r={},k;
+  for(k in p)r[k]={c:p[k].c,ex:p[k].ex};
+  for(k in q){var c=s<0?qneg(q[k].c):q[k].c;
+    if(r[k]){var nc=qadd(r[k].c,c);if(nc.n===0)delete r[k];else r[k]={c:nc,ex:r[k].ex};}
+    else r[k]={c:c,ex:q[k].ex};}
+  return r;
+}
+function pmul(p,q){
+  var r={};
+  for(var a in p)for(var b in q){
+    var ex={},v;for(v in p[a].ex)ex[v]=p[a].ex[v];for(v in q[b].ex)ex[v]=(ex[v]||0)+q[b].ex[v];
+    var t={};t[mkey(ex)]={c:qmul(p[a].c,q[b].c),ex:ex};r=padd(r,t,1);
+  }
+  return r;
+}
+function ppow(p,e){var r=pnum(Q(1));for(var i=0;i<e;i++)r=pmul(r,p);return r;}
+function pconst(p){var ks=Object.keys(p);if(!ks.length)return Q(0);if(ks.length===1&&ks[0]==='')return p[''].c;return null;}
+function pequal(p,q){return Object.keys(padd(p,q,-1)).length===0;}
+function peval(p,vals){var s=0;for(var k in p){var t=qval(p[k].c);for(var v in p[k].ex)t*=Math.pow(vals[v],p[k].ex[v]);s+=t;}return s;}
+function pdeg(t){var d=0;for(var v in t.ex)d+=t.ex[v];return d;}
+function pvars(p){var o={};for(var k in p)for(var v in p[k].ex)o[v]=1;return Object.keys(o).sort();}
+function pterms(p){
+  return Object.keys(p).map(function(k){return p[k];}).sort(function(a,b){
+    var d=pdeg(b)-pdeg(a);if(d)return d;var ka=mkey(a.ex),kb=mkey(b.ex);return ka<kb?-1:ka>kb?1:0;});
+}
+function monoStr(t,first){ /* ein Summand als Markup mit Vorzeichen */
+  var neg=t.c.n<0,m=mkey(t.ex),c=qstr(t.c);if(m&&c==='1')c='';
+  return (first?(neg?'−':''):(neg?' − ':' + '))+c+m;
+}
+function pstr(p){var ts=pterms(p);if(!ts.length)return '0';return ts.map(function(t,i){return monoStr(t,i===0);}).join('');}
+
+/* ---------- Parser ---------- */
+function TErr(m){this.message=m;}
+function tokenize(s){
+  s=String(s).replace(/\[\d:/g,'').replace(/\]/g,'');
+  var out=[],i=0;
+  while(i<s.length){
+    var c=s[i];
+    if(c===' '||c==='\u2009'||c==='\u00a0'){i++;continue;}
+    if(/[0-9,]/.test(c)){
+      var j=i;while(j<s.length&&/[0-9,]/.test(s[j]))j++;
+      var t=s.slice(i,j);
+      if(!/^\d+(,\d+)?$/.test(t))throw new TErr('Die Zahl „'+t+'“ ist nicht vollständig.');
+      var pr=t.split(',');
+      out.push({t:'num',v:pr[1]?Q(parseInt(pr[0]+pr[1],10),Math.pow(10,pr[1].length)):Q(parseInt(pr[0],10))});
+      i=j;continue;
+    }
+    if(/[a-z]/.test(c)){out.push({t:'var',v:c});i++;continue;}
+    if(c==='²'||c==='³'){out.push({t:'pow',v:c==='²'?2:3});i++;continue;}
+    if(c==='^'){
+      var k=i+1;while(k<s.length&&/[0-9]/.test(s[k]))k++;
+      if(k===i+1)throw new TErr('Nach „hoch“ fehlt noch die Hochzahl.');
+      out.push({t:'pow',v:parseInt(s.slice(i+1,k),10)});i=k;continue;
+    }
+    if(c==='+'){out.push({t:'+'});i++;continue;}
+    if(c==='−'||c==='-'){out.push({t:'-'});i++;continue;}
+    if(c==='·'||c==='*'){out.push({t:'*'});i++;continue;}
+    if(c===':'){out.push({t:':'});i++;continue;}
+    if(c==='('||c===')'){out.push({t:c});i++;continue;}
+    throw new TErr('Das Zeichen „'+c+'“ kann ich nicht lesen.');
+  }
+  return out;
+}
+function parse(s){
+  var tk=tokenize(s);
+  if(!tk.length)throw new TErr('Tippe zuerst einen Term ein.');
+  var p=0;
+  function peek(){return tk[p];}
+  function isSign(t){return t&&(t.t==='+'||t.t==='-');}
+  function expr(){
+    var items=[{s:1,n:term()}];
+    while(isSign(peek())){
+      var op=tk[p++].t;
+      if(isSign(peek()))throw new TErr('Zwei Rechenzeichen stehen direkt hintereinander. Setze eine Klammer, z. B. 3 − (−2).');
+      if(!peek())throw new TErr('Der Term ist noch nicht fertig: Am Ende fehlt etwas.');
+      items.push({s:op==='+'?1:-1,n:term()});
+    }
+    return items.length===1?items[0].n:{t:'add',items:items};
+  }
+  function term(){
+    var fs=[factor()];
+    for(;;){
+      var t=peek();if(!t)break;
+      if(t.t==='*'||t.t===':'){
+        p++;
+        if(isSign(peek()))throw new TErr('Nach einem Mal- oder Geteiltzeichen darf kein Vorzeichen stehen. Setze eine Klammer, z. B. 3 · (−2).');
+        if(!peek())throw new TErr('Der Term ist noch nicht fertig: Am Ende fehlt etwas.');
+        var f=factor();fs.push(t.t==='*'?f:{t:'inv',n:f});
+      }
+      else if(t.t==='var'||t.t==='(')fs.push(power());
+      else if(t.t==='num')throw new TErr('Vor der Zahl '+qstr(t.v)+' fehlt ein Malpunkt.');
+      else break;
+    }
+    if(fs.length>1&&fs[0].t==='neg'&&!fs[0].paren){fs[0]=fs[0].n;return {t:'neg',n:{t:'mul',items:fs}};}
+    return fs.length===1?fs[0]:{t:'mul',items:fs};
+  }
+  function factor(){
+    if(peek()&&peek().t==='-'){p++;if(isSign(peek()))throw new TErr('Zwei Rechenzeichen stehen direkt hintereinander.');return {t:'neg',n:factor()};}
+    if(peek()&&peek().t==='+')throw new TErr('Hier steht ein Pluszeichen an der falschen Stelle.');
+    return power();
+  }
+  function power(){
+    var b=primary();
+    while(peek()&&peek().t==='pow'){var e=tk[p++].v;if(e>40)throw new TErr('So große Hochzahlen kommen hier nicht vor.');b={t:'pow',b:b,e:e};}
+    return b;
+  }
+  function primary(){
+    var t=tk[p++];
+    if(!t)throw new TErr('Der Term ist noch nicht fertig: Am Ende fehlt etwas.');
+    if(t.t==='num')return {t:'num',v:t.v};
+    if(t.t==='var')return {t:'var',v:t.v};
+    if(t.t==='('){
+      if(peek()&&peek().t===')')throw new TErr('In der Klammer steht nichts.');
+      var e=expr(),c=tk[p++];
+      if(!c||c.t!==')')throw new TErr('Es fehlt eine schließende Klammer.');
+      var r={};for(var k in e)r[k]=e[k];r.paren=true;return r;
+    }
+    if(t.t===')')throw new TErr('Hier steht eine Klammer zu, die nicht geöffnet wurde.');
+    if(t.t==='pow')throw new TErr('Die Hochzahl steht an einer Stelle ohne Basis.');
+    throw new TErr('Hier fehlt eine Zahl oder Variable.');
+  }
+  var ast=expr();
+  if(p<tk.length)throw new TErr(tk[p].t===')'?'Es gibt eine schließende Klammer zu viel.':'Diesen Term kann ich so nicht lesen.');
+  return ast;
+}
+function polyOf(n){
+  switch(n.t){
+    case 'num':return pnum(n.v);
+    case 'var':return pvar(n.v);
+    case 'neg':return padd({},polyOf(n.n),-1);
+    case 'add':return n.items.reduce(function(acc,it){return padd(acc,polyOf(it.n),it.s);},{});
+    case 'mul':return n.items.reduce(function(acc,f){
+      if(f.t==='inv'){var c=pconst(polyOf(f.n));
+        if(!c)throw new TErr('Teilen durch einen Term mit Variablen kommt hier nicht vor.');
+        if(c.n===0)throw new TErr('Durch 0 kann man nicht teilen.');
+        return pmul(acc,pnum(qdiv(Q(1),c)));}
+      return pmul(acc,polyOf(f));},pnum(Q(1)));
+    case 'inv':throw new TErr('Diesen Term kann ich so nicht lesen.');
+    case 'pow':return ppow(polyOf(n.b),n.e);
+  }
+  throw new TErr('Diesen Term kann ich so nicht lesen.');
+}
+function P(m){return polyOf(parse(m));}
+function simp(m){return pstr(P(m));}
+function equiv(a,b){return pequal(P(a),P(b));}
+
+/* ---------- Formprüfung ---------- */
+function unNeg(s,n){while(n.t==='neg'&&!n.paren){s=-s;n=n.n;}return {s:s,n:n};}
+function sumItems(n){
+  if(n.t==='add'&&!n.paren)return n.items.map(function(it){return unNeg(it.s,it.n);});
+  return [unNeg(1,n)];
+}
+function monoCheck(n,alone){
+  if(n.paren)return {ok:false,why:'paren'};
+  var fs=n.t==='mul'?n.items:[n],ex={},nums=0,one=false,why=null;
+  fs.forEach(function(f){
+    if(f.paren){why=why||'paren';return;}
+    if(f.t==='num'){nums++;if(f.v.n===0&&!alone)why=why||'zero';if(qeq(f.v,Q(1))&&fs.length>1)one=true;}
+    else if(f.t==='var'){if(ex[f.v])why=why||'same';ex[f.v]=(ex[f.v]||0)+1;}
+    else if(f.t==='pow'){
+      if(f.b.t==='var'&&!f.b.paren){if(ex[f.b.v])why=why||'same';ex[f.b.v]=(ex[f.b.v]||0)+f.e;}
+      else if(f.b.t==='num'&&!f.b.paren)why=why||'numpow';
+      else why=why||'paren';
+    }
+    else if(f.t==='inv')why=why||'div';
+    else if(f.t==='neg')why=why||'sign';
+    else why=why||'paren';
+  });
+  if(nums>1)why=why||'nums';
+  if(one&&!why)why='one';
+  return {ok:!why,why:why,key:mkey(ex)};
+}
+function simplifiedCheck(ast){
+  var items=sumItems(ast),seen={};
+  for(var i=0;i<items.length;i++){
+    var m=monoCheck(items[i].n,items.length===1);
+    if(!m.ok)return {ok:false,why:m.why};
+    if(seen[m.key])return {ok:false,why:'like',key:m.key};
+    seen[m.key]=1;
+  }
+  return {ok:true};
+}
+var WHY={
+  paren:'Im Term stehen noch Klammern. Löse sie auf.',
+  like:'Es gibt noch gleichartige Summanden. Fasse sie zusammen.',
+  same:'In einem Produkt kommt dieselbe Variable mehrfach vor. Schreibe sie als Potenz, z. B. a · a = a².',
+  nums:'In einem Produkt stehen noch mehrere Zahlen. Multipliziere sie.',
+  numpow:'Eine Potenz einer Zahl kannst du noch ausrechnen, z. B. 3² = 9.',
+  div:'Die Division kannst du noch ausrechnen.',
+  sign:'Ein Minuszeichen steht mitten im Produkt. Ziehe es nach vorne.',
+  one:'Den Faktor 1 schreibt man nicht: 1a = a.',
+  zero:'Ein Summand ist 0. Lass ihn weg.',
+  nofactor:'Gesucht ist ein Produkt: ein gemeinsamer Faktor mal eine Klammer, z. B. 3x · (2x − 1).',
+  twosum:'Hier soll nur ein gemeinsamer Faktor ausgeklammert werden: Faktor mal eine Klammer.',
+  outer:'Der Faktor vor der Klammer ist noch nicht vereinfacht.',
+  inner:'Der Term in der Klammer ist noch nicht vereinfacht.',
+  nopower:'Gesucht ist eine einzige Potenz, z. B. (3ab)².'
+};
+function factorCheck(ast){
+  var u=unNeg(1,ast),n=u.n;
+  if(n.t!=='mul'||n.paren)return {ok:false,why:'nofactor'};
+  var sums=n.items.filter(function(f){return f.paren&&f.t==='add';});
+  var rest=n.items.filter(function(f){return !(f.paren&&f.t==='add');});
+  if(sums.length!==1)return {ok:false,why:sums.length?'twosum':'nofactor'};
+  var outer=pnum(Q(u.s));
+  for(var i=0;i<rest.length;i++){
+    var f=rest[i],m=monoCheck(f,true);
+    if(!m.ok)return {ok:false,why:'outer'};
+    outer=pmul(outer,polyOf(f));
+  }
+  var inner=sums[0],ic={};for(var k in inner)ic[k]=inner[k];ic.paren=false;
+  if(!simplifiedCheck(ic).ok)return {ok:false,why:'inner'};
+  var ip=polyOf(ic),ts=pterms(ip);
+  if(ts.length<2)return {ok:false,why:'nofactor'};
+  var oc=pconst(outer);if(oc&&Math.abs(qval(oc))===1)return {ok:false,why:'nofactor'};
+  var ints=ts.every(function(t){return t.c.d===1;});
+  if(ints){var g=0;ts.forEach(function(t){g=gcd(g,t.c.n);});if(g>1)return {ok:false,why:'more',more:String(g)};}
+  var common=[];
+  pvars(ip).forEach(function(v){var mn=Infinity;ts.forEach(function(t){mn=Math.min(mn,t.ex[v]||0);});if(mn>0)common.push(mn>1?v+'^'+mn:v);});
+  if(common.length)return {ok:false,why:'more',more:common.join('')};
+  return {ok:true};
+}
+function powerCheck(ast){
+  var n=ast;
+  if(n.t!=='pow'||n.paren||n.e<2)return {ok:false,why:'nopower'};
+  if(n.b.t==='var')return {ok:true};
+  if(!n.b.paren)return {ok:false,why:'nopower'};
+  var b={};for(var k in n.b)b[k]=n.b[k];b.paren=false;
+  if(b.t==='add')return {ok:false,why:'nopower'};
+  return monoCheck(b,true).ok?{ok:true}:{ok:false,why:'nopower'};
+}
+function normStr(s){return String(s).replace(/\[\d:/g,'').replace(/\]/g,'').replace(/[\s\u2009\u00a0]/g,'').replace(/-/g,'−').replace(/\*/g,'·').replace(/²/g,'^2').replace(/³/g,'^3');}
+
+/* ---------- Probe durch Einsetzen ---------- */
+var PROBE=[{a:2,b:3,c:4,m:2,n:3,s:2,t:3,u:2,v:3,x:2,y:3,z:4,k:3,p:2,q:3},
+           {a:3,b:-1,c:2,m:3,n:-2,s:3,t:-1,u:3,v:-2,x:3,y:-2,z:2,k:2,p:3,q:-1},
+           {a:-2,b:5,c:-3,m:-2,n:4,s:-1,t:4,u:-2,v:5,x:-1,y:4,z:-3,k:-2,p:-1,q:4}];
+function probe(p,q){
+  for(var i=0;i<PROBE.length;i++){
+    var a=peval(p,PROBE[i]),b=peval(q,PROBE[i]);
+    if(Math.abs(a-b)>1e-9)return {vals:PROBE[i],a:a,b:b};
+  }
+  return null;
+}
+
+/* ---------- Darstellung: Markup → HTML ----------
+   a^2  Hochzahl,  ^{m+n}  beliebige Hochzahl,  [1:…]  farbige Markierung,  □  Lücke */
+function TH(m){
+  m=String(m);var h='',i=0,prev=null;
+  while(i<m.length){
+    var c=m[i];
+    if(c==='['&&/\d/.test(m[i+1]||'')&&m[i+2]===':'){h+='<span class="hl hl'+m[i+1]+'">';i+=3;continue;}
+    if(c===']'){h+='</span>';i++;continue;}
+    if(c===' '||c==='\u2009'){i++;continue;}
+    if(/[0-9,]/.test(c)){var j=i;while(j<m.length&&/[0-9,]/.test(m[j]))j++;h+=m.slice(i,j);i=j;prev='v';continue;}
+    if(/[a-zA-Z]/.test(c)){h+='<i>'+c+'</i>';i++;prev='v';continue;}
+    if(c==='^'){
+      if(m[i+1]==='{'){var e=m.indexOf('}',i);h+='<sup>'+TH(m.slice(i+2,e)).replace(/<span class="op">([^<]*)<\/span>/g,'$1')+'</sup>';i=e+1;prev='v';continue;}
+      if(/[a-zA-Z]/.test(m[i+1]||'')){h+='<sup><i>'+m[i+1]+'</i></sup>';i+=2;prev='v';continue;}
+      var k=i+1;while(k<m.length&&/[0-9]/.test(m[k]))k++;
+      h+='<sup>'+(k>i+1?m.slice(i+1,k):'<span class="ph">□</span>')+'</sup>';i=k;prev='v';continue;
+    }
+    if(c==='²'||c==='³'){h+='<sup>'+(c==='²'?2:3)+'</sup>';i++;prev='v';continue;}
+    if(c==='+'||c==='='||c==='≠'){h+='<span class="op">'+c+'</span>';i++;prev='o';continue;}
+    if(c==='−'||c==='-'){h+=(prev==='v')?'<span class="op">−</span>':'−';i++;prev='o';continue;}
+    if(c==='·'||c==='*'){h+='<span class="dot">·</span>';i++;prev='o';continue;}
+    if(c===':'){h+='<span class="op">:</span>';i++;prev='o';continue;}
+    if(c==='('){h+='(';i++;prev='o';continue;}
+    if(c===')'){h+=')';i++;prev='v';continue;}
+    if(c==='□'){h+='<span class="gap"></span>';i++;prev='v';continue;}
+    h+=c;i++;
+  }
+  return h;
+}
+/* Summanden auf oberster Ebene trennen (für farbige Markierung gleichartiger Terme) */
+function splitTop(m){
+  var parts=[],depth=0,cur='',s=String(m);
+  for(var i=0;i<s.length;i++){
+    var c=s[i];
+    if(c==='(')depth++;if(c===')')depth--;
+    if(depth===0&&(c==='+'||c==='−'||c==='-')&&cur.trim()!==''&&s[i-1]===' '){parts.push(cur.trim());cur=c==='+'?'':'−';continue;}
+    cur+=c;
+  }
+  if(cur.trim()!=='')parts.push(cur.trim());
+  return parts.map(function(t){return t[0]==='−'?'−'+t.slice(1).trim():t;});
+}
+function colorLike(m){
+  var parts=splitTop(m),keys=parts.map(function(t){
+    try{var ts=pterms(P(t));return ts.length===1?mkey(ts[0].ex):null;}catch(e){return null;}
+  });
+  var cnt={};keys.forEach(function(k){if(k!==null)cnt[k]=(cnt[k]||0)+1;});
+  var col={},nc=1;
+  keys.forEach(function(k){if(k!==null&&cnt[k]>1&&!col.hasOwnProperty(k)){col[k]=nc;nc=nc%4+1;}});
+  var out=parts.map(function(t,i){
+    var k=keys[i];
+    if(k===null||!col.hasOwnProperty(k))return t;
+    return t[0]==='−'?'−['+col[k]+':'+t.slice(1)+']':'['+col[k]+':'+t+']';
+  });
+  var s='';out.forEach(function(t,i){if(i===0)s=t;else if(t[0]==='−')s+=' − '+t.slice(1);else s+=' + '+t;});
+  return s;
+}
+
+/* =====================================================================
+   INHALTE: Räume, Lernkarten, Aufgaben mit gestuften Hilfen
+   Lehrplan: LehrplanPLUS Gymnasium Bayern, M7 Lernbereich 1.2 „Umformen von Termen“
+   Text-Markup: **fett**, $Term$ für Formeln (a^2, ^{m+n}, [1:farbig])
+   ===================================================================== */
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function co(c,m){if(!m)return (c<0?'−':'')+Math.abs(c);if(c===1)return m;if(c===-1)return '−'+m;return (c<0?'−':'')+Math.abs(c)+m;}
+function sm(arr){var s='';arr.filter(function(t){return t!==''&&t!==null&&t!==undefined;}).forEach(function(t,i){t=String(t);if(i===0)s=t;else if(t[0]==='−')s+=' − '+t.slice(1);else s+=' + '+t;});return s;}
+function vp(){return pick([['a','b'],['x','y'],['m','n'],['s','t']]);}
+function v1(){return pick(['a','b','x','y','n','z']);}
+function cop(a,b){return gcd(a,b)===1;}
+function grid(r,c){return {type:'grid',rows:r,cols:c};}
+function $(m){return '$'+m+'$';}
+function H(t,o){var h={t:t};if(o)for(var k in o)h[k]=o[k];return h;}
+
+/* ---------- Räume (Reihenfolge laut Verlaufsplan) ---------- */
+var ST=[
+  {id:1,t:'Gleichwertig oder nicht?',s:'Äquivalente Terme, Rechengesetze, Gegenbeispiele',lock:'Klassenzimmer',at:'im Klassenzimmer',story:'An der Tafel stehen Rechnungen für die Preisliste des Schulkiosks. Nur Rechnungen, die wirklich gleichwertig sind, dürfen auf die Liste. Prüfe sie.'},
+  {id:2,t:'Potenzen multiplizieren',s:'Produkte mit Potenzen zusammenfassen',lock:'Werkraum',at:'im Werkraum',story:'Im Werkraum werden würfelförmige Losboxen und Kisten für die Tombola gebaut. Für Flächen und Rauminhalte brauchst du Potenzen.'},
+  {id:3,t:'Zusammenfassen und Klammern',s:'Zusammenfassen, Klammern auflösen, Ausmultiplizieren, Ausklammern',lock:'Schulkiosk',at:'am Schulkiosk',story:'Am Kiosk werden Einkaufslisten und Preise zusammengerechnet. Dafür fasst du Terme zusammen und löst Klammern auf.'},
+  {id:4,t:'Summen multiplizieren',s:'Summen multiplizieren, binomische Formeln',lock:'Schulgarten',at:'im Schulgarten',story:'Die Beete im Schulgarten werden für das Fest vergrößert. Wie wächst die Fläche, wenn jede Seite länger wird?'},
+  {id:5,t:'Vereinfachen und deuten',s:'Terme vereinfachen, Fehler finden, Terme deuten',lock:'Turnhalle',at:'in der Turnhalle',story:'In der Turnhalle werden Spielfelder und Banner geplant. Hier brauchst du alles: vereinfachen, Fehler finden, Ergebnisse deuten.'}
+];
+var LV=['Stufe 1','Stufe 2','Stufe 3'];
+var LVN=['Grundlagen','Anwenden','Vertiefen'];
+var STORY='Bald ist Schulfest, und deine Klasse organisiert es. Doch der Hausmeister hat die Räume schon abgeschlossen. An jeder Tür hängt ein Zahlenschloss mit Rätseln: Preise für den Kiosk, Losboxen aus dem Werkraum, Beete im Schulgarten. Löst du in einer Stufe mindestens 3 von 5 Rätseln selbst, bekommst du ein Schlüsselteil. Drei Teile öffnen die Tür. Die Generalprobe im Sekretariat (Schulaufgaben-Check) ist schon jetzt offen.';
+
+/* ---------- Lernkarten: kurze Abschnitte mit Bild, Beispiel und Kurz-Check ---------- */
+var CARDS={
+1:[
+ {h:'Was heißt äquivalent?',
+  txt:'Zwei Terme sind **äquivalent** (gleichwertig), wenn sie für **jede** Zahl denselben Wert haben. Weil man nie alle Zahlen einsetzen kann, **zeigt** man Äquivalenz durch **Umformen mit Rechengesetzen**.',
+  rules:[['Kommutativgesetz','$a + b = b + a$ und $a · b = b · a$'],['Assoziativgesetz','$(a + b) + c = a + (b + c)$ und $(a · b) · c = a · (b · c)$'],['Distributivgesetz','$a · (b + c) = a · b + a · c$']],
+  vis:{type:'tilescmp',a:'3x + 2x',b:'5x',cap:'$3x + 2x$ und $5x$ bestehen aus denselben Bausteinen.'},
+  ex:{term:'2(x + 3)',steps:[['2 · x + 2 · 3','Distributivgesetz'],['2x + 6','Produkte ausrechnen']],end:'Mit einem Rechengesetz umgeformt: $2(x + 3)$ und $2x + 6$ sind äquivalent.'},
+  check:{q:'**Womit** zeigst du, dass $2(x + 3)$ und $2x + 6$ äquivalent sind?',opts:[
+   {t:'Mit dem Distributivgesetz.',ok:1},
+   {t:'Ich setze $x = 1$ ein: Beide Terme ergeben $8$.',why:'Das zeigt nur, dass es für $x = 1$ stimmt. Äquivalent heißt: für **alle** Zahlen. Das zeigt nur ein Rechengesetz.'},
+   {t:'Das kann man nicht zeigen.',why:'Doch: Mit dem Distributivgesetz formst du $2(x + 3)$ in $2x + 6$ um.'}]},
+  say:'Zwei Terme sind äquivalent, wenn sie für jede Zahl denselben Wert haben. Man kann nie alle Zahlen einsetzen. Deshalb zeigt man Äquivalenz durch Umformen mit Rechengesetzen: Kommutativgesetz, Assoziativgesetz und Distributivgesetz.'},
+ {h:'Nicht äquivalent? Ein Gegenbeispiel genügt.',
+  txt:'Findest du **eine** Zahl, für die die beiden Terme **verschiedene** Werte haben, sind die Terme **nicht** äquivalent. Gleiche Werte bei einer Zahl beweisen dagegen nichts.',
+  vis:{type:'tilescmp',a:'x + x',b:'x^2',cap:'$x + x$ sind zwei Stäbe, also $2x$. $x^2$ ist ein Quadrat. Das sind verschiedene Bausteine.'},
+  ex:{term:'x + x',steps:[['2x','Gleichartige Summanden zusammenfassen']],end:'Aber $x^2 = x · x$ ist ein Produkt. Gegenbeispiel $x = 3$: $x + x = 6$, aber $x^2 = 9$. Also sind $x + x$ und $x^2$ nicht äquivalent.'},
+  check:{q:'Für $x = 2$ gilt: $x + x = 4$ und $x^2 = 4$. **Was folgt** daraus?',opts:[
+   {t:'Nichts. Ein gleicher Wert bei einer Zahl beweist keine Äquivalenz.',ok:1},
+   {t:'Die Terme sind äquivalent.',why:'Für $x = 3$ sind die Werte verschieden ($6$ und $9$). Ein Beispiel mit gleichen Werten beweist nichts.'},
+   {t:'Die Terme sind nicht äquivalent.',why:'Das stimmt zwar, folgt aber nicht aus $x = 2$. Dafür brauchst du eine Zahl mit **verschiedenen** Werten.'}]},
+  say:'Findest du eine Zahl, für die zwei Terme verschiedene Werte haben, sind sie nicht äquivalent. Das nennt man ein Gegenbeispiel. Gleiche Werte bei einer einzelnen Zahl beweisen dagegen nichts.'}],
+2:[
+ {h:'Potenzen mit gleicher Basis multiplizieren',
+  txt:'$a^n$ bedeutet: $n$ Faktoren $a$. Multiplizierst du Potenzen mit **gleicher Basis**, zählst du die Faktoren: Die **Exponenten werden addiert**.',
+  rules:[['Gleiche Basis','$a^m · a^n = a^{m + n}$'],['Gleicher Exponent','$a^n · b^n = (ab)^n$']],
+  vis:{type:'chips',items:[['a',3],['a',2]],cap:'$a^3 · a^2$: 3 + 2 = 5 Faktoren $a$, also $a^5$.'},
+  ex:{term:'2a^3 · 3a^2',steps:[['2 · 3 · a^3 · a^2','Kommutativgesetz: Zahlen nach vorne'],['6a^5','Zahlen multiplizieren, Exponenten addieren']]},
+  check:{q:'**Vereinfache** $x^3 · x^4$ so weit wie möglich. **Wähle** das richtige Ergebnis.',opts:[{m:'x^7',ok:1},{m:'x^12',why:'Multiplizieren würde man die Exponenten bei einer Potenz von einer Potenz. Hier sind es $3 + 4$ Faktoren $x$.'},{m:'2x^7',why:'Es entsteht kein Faktor $2$. Du zählst nur die Faktoren $x$.'}]},
+  say:'a hoch n bedeutet: n Faktoren a. Multiplizierst du Potenzen mit gleicher Basis, zählst du alle Faktoren zusammen. Die Exponenten werden also addiert.'},
+ {h:'Potenz einer Potenz und Potenz eines Produkts',
+  txt:'$(a^3)^2$ heißt: $a^3 · a^3$. Das sind $2 · 3 = 6$ Faktoren. Bei einer **Potenz von einer Potenz** werden die Exponenten **multipliziert**. In einer Klammer wird **jeder Faktor** potenziert, auch die Zahl.',
+  rules:[['Potenz von Potenz','$(a^m)^n = a^{m · n}$'],['Potenz eines Produkts','$(ab)^n = a^n · b^n$']],
+  vis:{type:'chips',items:[['a',3],['a',3]],cap:'$(a^3)^2 = a^3 · a^3$: zweimal drei Faktoren, also $a^6$.'},
+  ex:{term:'(−3a^2)^2',steps:[['(−3)^2 · (a^2)^2','Jeder Faktor in der Klammer wird quadriert'],['9a^4','$(−3)^2 = 9$ und $(a^2)^2 = a^4$']]},
+  check:{q:'**Vereinfache** $(2x^3)^2$ so weit wie möglich. **Wähle** das richtige Ergebnis.',opts:[{m:'4x^6',ok:1},{m:'2x^6',why:'Auch die $2$ wird quadriert: $2^2 = 4$.'},{m:'4x^5',why:'$(x^3)^2 = x^3 · x^3 = x^6$: Die Exponenten werden multipliziert.'}]},
+  say:'Bei einer Potenz von einer Potenz werden die Exponenten multipliziert. Steht ein Produkt in der Klammer, wird jeder Faktor potenziert, auch die Zahl.'}],
+3:[
+ {h:'Gleichartige Summanden zusammenfassen',
+  txt:'**Gleichartig** sind Summanden mit genau denselben Variablen und denselben Exponenten, z. B. $3a^2b$ und $−5a^2b$. Nur sie darfst du zusammenfassen: Addiere die **Koeffizienten** (die Zahlen davor).',
+  vis:{type:'tiles',m:'3x + 2 + 2x − 1',sort:1,cap:'Gleiche Bausteine zusammenlegen: $3x + 2x = 5x$ und $2 − 1 = 1$.'},
+  ex:{term:'[1:4a] + [2:3b] − [1:a] + [2:2b]',steps:[['[1:4a] − [1:a] + [2:3b] + [2:2b]','Gleichartige zusammenstellen (Kommutativgesetz)'],['3a + 5b','Koeffizienten addieren']]},
+  check:{q:'**Welcher Term** ist zu $5x + 3 − 2x$ äquivalent?',opts:[{m:'3x + 3',ok:1},{m:'6x',why:'$3$ hat keine Variable. Es ist nicht gleichartig zu $5x$ und $−2x$.'},{m:'7x + 3',why:'Achte auf das Minus vor $2x$: $5x − 2x = 3x$.'}]},
+  say:'Gleichartig sind Summanden mit genau denselben Variablen und Exponenten. Nur gleichartige Summanden darfst du zusammenfassen. Du addierst dann die Zahlen davor, die Koeffizienten.'},
+ {h:'Klammern auflösen',
+  txt:'Steht ein **Plus** vor der Klammer, lässt du die Klammer einfach weg. Steht ein **Minus** davor, drehen sich **alle** Vorzeichen in der Klammer um.',
+  rules:[['Plus vor der Klammer','$a + (b − c) = a + b − c$'],['Minus vor der Klammer','$a − (b − c) = a − b + c$']],
+  vis:{type:'flip',a:'2x − 3',cap:'$−(2x − 3) = −2x + 3$: Jeder Baustein in der Klammer wechselt sein Vorzeichen.'},
+  ex:{term:'7a − (3a − 2b) + b',steps:[['7a − 3a + 2b + b','Minus vor der Klammer: Vorzeichen umdrehen'],['4a + 3b','Gleichartige zusammenfassen']]},
+  check:{q:'**Vereinfache** $5x − (2x + 4)$ so weit wie möglich. **Wähle** das richtige Ergebnis.',opts:[{m:'3x − 4',ok:1},{m:'3x + 4',why:'Vor der Klammer steht ein Minus: Aus $+4$ wird $−4$.'},{m:'7x + 4',why:'Das Minus vor der Klammer gilt auch für $2x$: $5x − 2x = 3x$.'}]},
+  say:'Steht ein Plus vor der Klammer, kannst du sie weglassen. Steht ein Minus davor, drehen sich alle Vorzeichen in der Klammer um.'},
+ {h:'Ausmultiplizieren und Ausklammern',
+  txt:'**Ausmultiplizieren**: Der Faktor vor der Klammer wird mit **jedem** Summanden multipliziert. **Ausklammern** ist der Rückweg: Suche den **größten Faktor**, der in **allen** Summanden steckt, und schreibe ihn vor die Klammer.',
+  rules:[['Distributivgesetz','$a(b + c) = ab + ac$'],['Rückwärts gelesen','$ab + ac = a(b + c)$']],
+  vis:{type:'grid',rows:['3a'],cols:['2a','−b'],cap:'$3a$ wird mit jedem Summanden der Klammer multipliziert.'},
+  ex:{term:'6x^2 − 9x',steps:[['3x · 2x − 3x · 3','Gemeinsamer Faktor: $3x$ steckt in beiden Summanden'],['3x(2x − 3)','Ausklammern']],end:'Kontrolle: Ausmultiplizieren von $3x(2x − 3)$ ergibt wieder $6x^2 − 9x$.'},
+  check:{q:'**Welchen Faktor** kannst du aus $4ab + 6a$ vollständig ausklammern?',opts:[{m:'2a',ok:1},{m:'2',why:'Das geht, ist aber nicht vollständig: Auch $a$ steckt in beiden Summanden.'},{m:'a',why:'Das geht, ist aber nicht vollständig: Auch $2$ steckt in $4$ und in $6$.'}]},
+  say:'Beim Ausmultiplizieren wird der Faktor vor der Klammer mit jedem Summanden multipliziert. Beim Ausklammern suchst du den größten Faktor, der in allen Summanden steckt, und schreibst ihn vor die Klammer.'}],
+4:[
+ {h:'Summen multiplizieren',
+  txt:'Multiplizierst du zwei Summen, wird **jeder** Summand der ersten Klammer mit **jedem** Summanden der zweiten multipliziert. Bei zwei mal zwei Summanden entstehen **vier** Produkte.',
+  rules:[['Regel','$(a + b)(c + d) = ac + ad + bc + bd$']],
+  vis:{type:'grid',rows:['a','b'],cols:['c','d'],cap:'Jeder Summand der ersten Klammer wird mit jedem Summanden der zweiten Klammer multipliziert: vier Produkte.'},
+  ex:{term:'(x + 3)(x − 2)',steps:[['x^2 − 2x + 3x − 6','Jeder Summand mit jedem, Vorzeichen beachten'],['x^2 + x − 6','Gleichartige zusammenfassen']]},
+  check:{q:'**Wie viele** Produkte entstehen beim Ausmultiplizieren von $(a + 2)(b + 5)$?',opts:[{t:'4',ok:1},{t:'2',why:'Das ist der häufigste Fehler: nur $ab + 10$. Es gehören auch $5a$ und $2b$ dazu.'},{t:'3',why:'2 Summanden mal 2 Summanden ergibt $2 · 2 = 4$ Produkte.'}]},
+  say:'Zwei Summen multiplizierst du, indem du jeden Summanden der ersten Klammer mit jedem Summanden der zweiten Klammer multiplizierst. Bei zwei mal zwei Summanden entstehen vier Produkte.'},
+ {h:'Die binomischen Formeln',
+  txt:'Die drei binomischen Formeln heißen **Plusformel**, **Minusformel** und **Plusminusformel**. Sie kürzen das Multiplizieren von Summen ab. Am Quadrat mit der Seite $a + b$ siehst du, warum das **gemischte Glied** $2ab$ vorkommt: Das Rechteck $ab$ gibt es zweimal.',
+  rules:[['Plusformel (1. binomische Formel)','$(a + b)^2 = a^2 + 2ab + b^2$'],['Minusformel (2. binomische Formel)','$(a − b)^2 = a^2 − 2ab + b^2$'],['Plusminusformel (3. binomische Formel)','$(a + b)(a − b) = a^2 − b^2$']],
+  vis:{type:'square'},
+  ex:{term:'(2x − 3)^2',steps:[['(2x)^2 − 2 · 2x · 3 + 3^2','Minusformel mit $a = 2x$ und $b = 3$'],['4x^2 − 12x + 9','Ausrechnen']]},
+  check:{q:'**Vereinfache** $(x + 4)^2$ so weit wie möglich. **Wähle** das richtige Ergebnis.',opts:[{m:'x^2 + 8x + 16',ok:1},{m:'x^2 + 16',why:'Das gemischte Glied $2 · x · 4 = 8x$ fehlt. Im Quadrat sind das die beiden Rechtecke.'},{m:'x^2 + 4x + 16',why:'Das gemischte Glied ist $2 · x · 4 = 8x$, denn das Rechteck kommt zweimal vor.'}]},
+  say:'Die Plusformel: a plus b zum Quadrat ist a Quadrat plus zwei a b plus b Quadrat. Am Quadrat siehst du, dass das Rechteck a mal b zweimal vorkommt. Die Minusformel hat in der Mitte ein Minus. Die Plusminusformel: a plus b mal a minus b ist a Quadrat minus b Quadrat.'}],
+5:[
+ {h:'So gehst du beim Vereinfachen vor',
+  txt:'**1. Struktur erkennen:** Markiere Produkte, Klammern und binomische Formeln. **2. Klammern auflösen:** Ergebnisse nach einem Minus zuerst in Klammern setzen. **3. Zusammenfassen.** **4. Kontrollieren:** Begründe jeden Schritt mit einer Regel.',
+  ex:{term:'2(x + 3) − (x − 1)^2',steps:[['2x + 6 − (x^2 − 2x + 1)','Ausmultiplizieren; binomische Formel in Klammern, weil davor ein Minus steht'],['2x + 6 − x^2 + 2x − 1','Minus vor der Klammer: Vorzeichen umdrehen'],['−x^2 + 4x + 5','Gleichartige zusammenfassen']]},
+  check:{q:'**Warum** bleibt das Ergebnis von $(x − 1)^2$ zuerst in Klammern?',opts:[{t:'Weil das Minus davor für das **ganze** Ergebnis gilt.',ok:1},{t:'Weil man binomische Formeln immer in Klammern schreibt.',why:'Die Klammer ist nur nötig, weil vor $(x − 1)^2$ ein Minus steht.'},{t:'Damit der Term übersichtlicher aussieht.',why:'Ohne Klammer würde nur das Vorzeichen von $x^2$ umgedreht. Das wäre falsch.'}]},
+  say:'Erkenne zuerst die Struktur des Terms. Löse dann die Klammern auf. Setze ein Ergebnis in Klammern, wenn davor ein Minus steht. Fasse danach gleichartige Summanden zusammen und begründe jeden Schritt mit einer Regel.'},
+ {h:'Terme im Sachzusammenhang deuten',
+  txt:'Stelle einen Term auf, vereinfache ihn und **deute** das Ergebnis: Was bedeutet jede Zahl im Sachzusammenhang? $4ab = 4 · (ab)$ heißt zum Beispiel: viermal so groß wie $ab$.',
+  vis:{type:'rect',w:'a',h:'b',w2:'2a',h2:'2b',cap:'Werden beide Seiten verdoppelt, passt das alte Rechteck viermal hinein.'},
+  ex:{term:'2a · 2b',steps:[['4ab','Zahlen multiplizieren'],['4 · (ab)','Deuten: das Vierfache von $ab$']],end:'Der Flächeninhalt vervierfacht sich.'},
+  check:{q:'Die Seitenlänge eines Quadrats wird verdreifacht. **Wie ändert sich** der Flächeninhalt?',opts:[{t:'Er wird 9-mal so groß.',ok:1},{t:'Er wird 3-mal so groß.',why:'$(3a)^2 = 3a · 3a = 9a^2$: Beide Seiten werden verdreifacht.'},{t:'Er wird 6-mal so groß.',why:'$(3a)^2 = 9a^2$, nicht $6a^2$.'}]},
+  say:'In Sachaufgaben stellst du zuerst einen Term auf und vereinfachst ihn. Dann deutest du das Ergebnis. Vier a b bedeutet zum Beispiel: viermal so groß wie a b.'}]
+};
+
+/* ---------- Aufgabenbausteine ---------- */
+var QD={simplify:'**Vereinfache** den Term so weit wie möglich.',factor:'**Klammere** den größten gemeinsamen Faktor **aus**.',power:'**Schreibe** den Term als **eine** Potenz.'};
+function fin(t){
+  if(!t.vars){var src=[t.term,t.t1,t.t2,t.tpl,t.start].filter(Boolean).join(' + ').replace(/□/g,'1');try{t.vars=pvars(P(src.replace(/\\text\{[^}]*\}/g,'')));}catch(e){t.vars=['x'];}if(!t.vars.length)t.vars=['x'];}
+  if(t.term&&t.traps){try{var tp=P(t.term);t.traps=t.traps.filter(function(tr){try{return !pequal(P(tr[0]),tp);}catch(e){return false;}});}catch(e){}}
+  if(t.opts)t.opts=shuffle(t.opts);if(t.errOpts)t.errOpts=shuffle(t.errOpts);if(t.follow)t.follow.opts=shuffle(t.follow.opts);if(t.items)t.items=shuffle(t.items);
+  if(t.kind==='match'){var idx=shuffle(t.R.map(function(_,i){return i;}));t.R=idx.map(function(i){return t.R[i];});t.key=t.key.map(function(k){return idx.indexOf(k);});}
+  return t;
+}
+function TT(mode,o){o.kind='term';o.mode=mode;if(!o.q)o.q=QD[mode];o.traps=o.traps||[];o.steps=o.steps||[];return fin(o);}
+function MC(o){o.kind='mc';return fin(o);}
+function GAP(o){o.kind='gap';return fin(o);}
+function SEL(o){o.kind='select';return fin(o);}
+function MATCH(o){o.kind='match';return fin(o);}
+function STEPS(o){o.kind='steps';return fin(o);}
+function SACH(o){o.kind='sach';o.traps=o.traps||[];return fin(o);}
+var LAWS=['Kommutativgesetz','Assoziativgesetz','Distributivgesetz','Gleichartige Summanden zusammenfassen'];
+
+/* ===================== Raum 1: Gleichwertig oder nicht? ===================== */
+function pairsNE(v,k,m){return [
+ {a:v+' + '+v,b:v+'^2',why:'$'+v+' + '+v+' = 2'+v+'$ (zwei Summanden $'+v+'$), aber $'+v+'^2 = '+v+' · '+v+'$. Addieren und Multiplizieren sind verschiedene Rechenarten.',
+  h:[H('**Lies** beide Terme genau: Wird addiert oder multipliziert?'),H('Vergleiche die Bausteine.',{vis:{type:'tilescmp',a:v+' + '+v,b:v+'^2'}}),H('Fasse $'+v+' + '+v+'$ zusammen. Ist das Ergebnis dasselbe wie $'+v+' · '+v+'$?')]},
+ {a:v+' · '+v,b:'2'+v,why:'$'+v+' · '+v+' = '+v+'^2$ ist ein Produkt, $2'+v+' = '+v+' + '+v+'$ eine Summe. Das sind verschiedene Terme.',
+  h:[H('**Lies** beide Terme genau: Wird addiert oder multipliziert?'),H('Vergleiche die Bausteine.',{vis:{type:'tilescmp',a:v+'^2',b:'2'+v}}),H('Schreibe $'+v+' · '+v+'$ als Potenz. Ist das dasselbe wie $2'+v+'$?')]},
+ {a:k+'('+v+' + '+m+')',b:k+v+' + '+m,why:'Beim Distributivgesetz wird $'+k+'$ mit **jedem** Summanden multipliziert: $'+k+'('+v+' + '+m+') = '+k+v+' + '+k*m+'$, nicht $'+k+v+' + '+m+'$.',
+  h:[H('**Welches** Rechengesetz passt zu Term 1?'),H('Diese Produkte entstehen bei Term 1:',{vis:grid([''+k],[v,''+m])}),H('Ergänze: $'+k+'('+v+' + '+m+') = '+k+v+' + □$. Steht dort $'+m+'$?')]},
+ {a:k+v+' − '+v,b:''+k,why:'$'+k+v+' − '+v+' = '+(k-1)+v+'$: Die Variable $'+v+'$ verschwindet nicht.',
+  h:[H('**Welche** Summanden in Term 1 sind gleichartig?'),H('Fasse Term 1 zusammen: $'+k+v+' − 1'+v+'$.'),H('Bleibt nach dem Zusammenfassen noch ein $'+v+'$ übrig?')]},
+ {a:k+' + '+m+v,b:(k+m)+v,why:'$'+k+'$ und $'+m+v+'$ sind **nicht gleichartig**: $'+k+'$ hat keine Variable. Man kann sie nicht zusammenfassen.',
+  h:[H('**Sind** $'+k+'$ und $'+m+v+'$ gleichartig?'),H('Vergleiche die Bausteine.',{vis:{type:'tilescmp',a:k+' + '+m+v,b:(k+m)+v}}),H('Gleichartig heißt: dieselbe Variable mit demselben Exponenten.')]},
+ {a:v+'^2 + '+v+'^2',b:v+'^4',why:'$'+v+'^2 + '+v+'^2 = 2'+v+'^2$. Exponenten addiert man nur beim **Multiplizieren** von Potenzen.',
+  h:[H('**Wird** in Term 1 addiert oder multipliziert?'),H('Fasse die gleichartigen Summanden zusammen.'),H('$'+v+'^2 + '+v+'^2 = □ · '+v+'^2$. Ist das $'+v+'^4$?')]}];}
+function pairsEQ(v,k,m){return [
+ {a:k+v+' + '+m+v,b:(k+m)+v,law:3,why:'Gleichartige Summanden: $'+k+v+' + '+m+v+' = '+(k+m)+v+'$.',
+  h:[H('**Sind** die Summanden in Term 1 gleichartig?'),H('Vergleiche die Bausteine.',{vis:{type:'tilescmp',a:k+v+' + '+m+v,b:(k+m)+v}}),H('Addiere die Koeffizienten: $'+k+' + '+m+' = □$.')]},
+ {a:k+' · '+v+' · '+m,b:(k*m)+v,law:0,why:'Faktoren vertauschen (Kommutativgesetz): $'+k+' · '+m+' · '+v+' = '+(k*m)+v+'$.',
+  h:[H('**Ordne** die Faktoren in Term 1: Zahlen nach vorne.'),H('Beim Multiplizieren darfst du Faktoren vertauschen.'),H('$'+k+' · '+v+' · '+m+' = '+k+' · '+m+' · '+v+' = □'+v+'$')]},
+ {a:k+'('+v+' + '+m+')',b:k+v+' + '+k*m,law:2,why:'Distributivgesetz: $'+k+'('+v+' + '+m+') = '+k+' · '+v+' + '+k+' · '+m+'$.',
+  h:[H('**Welches** Rechengesetz passt zu einer Zahl vor einer Klammer?'),H('Diese Produkte entstehen bei Term 1:',{vis:grid([''+k],[v,''+m])}),H('$'+k+'('+v+' + '+m+') = '+k+v+' + '+k+' · '+m+'$')]}];}
+function counter(lv){
+  var v=pick(['x','a','n','y']),k=ri(2,9),m=ri(2,9),c;
+  if(Math.random()<0.5){c=pick(pairsNE(v,k,m).slice(0,lv===0?4:6));c.eq=0;}else{c=pick(pairsEQ(v,k,m));c.eq=1;}
+  if(lv===2&&Math.random()<0.5){c=pick([
+   {a:'(2'+v+')^2',b:'2'+v+'^2',eq:0,why:'$(2'+v+')^2 = 2'+v+' · 2'+v+' = 4'+v+'^2$. Auch die $2$ wird quadriert.',h:[H('**Was** wird bei $(2'+v+')^2$ quadriert?'),H('Schreibe $(2'+v+')^2$ als Produkt: $2'+v+' · 2'+v+'$.'),H('$2'+v+' · 2'+v+' = □'+v+'^2$')]},
+   {a:'−'+v+'^2',b:'(−'+v+')^2',eq:0,why:'$−'+v+'^2 = −('+v+' · '+v+')$ ist negativ (für $'+v+' ≠ 0$), $(−'+v+')^2 = (−'+v+') · (−'+v+') = '+v+'^2$ ist positiv.',h:[H('**Worauf** bezieht sich das Quadrat jeweils?'),H('Bei $−'+v+'^2$ wird nur $'+v+'$ quadriert, bei $(−'+v+')^2$ die ganze Klammer.'),H('$(−'+v+') · (−'+v+') = □$')]},
+   {a:v+' · '+k+' · '+v,b:k+v+'^2',eq:1,law:0,why:'Kommutativgesetz: $'+v+' · '+k+' · '+v+' = '+k+' · '+v+' · '+v+' = '+k+v+'^2$.',h:[H('**Ordne** die Faktoren: Zahl nach vorne.'),H('$'+v+' · '+v+'$ schreibt man als Potenz.'),H('$'+k+' · '+v+' · '+v+' = '+k+v+'^□$')]}]);}
+  return fin({kind:'counter',t1:c.a,t2:c.b,v:v,eq:c.eq,law:c.law,why:c.why,lawOpts:LAWS,vars:[v],
+    hints0:c.h,
+    hints1:c.eq?[H('**Welche** Umformung führt von Term 1 zu Term 2?'),H('Faktoren vertauscht? Zahl in die Klammer multipliziert? Gleichartige addiert?')]
+               :[H('**Wähle** eine Zahl für $'+v+'$ und **berechne** beide Terme.'),H('Nimm keine Zahl, bei der beide Terme zufällig gleich sind. Probiere zum Beispiel eine größere Zahl.')]});
+}
+function lawID(){var ab=vp(),a=ab[0],b=ab[1],k=ri(2,9);
+  var L=[[a+' + '+b+' = '+b+' + '+a,0],[a+' · '+b+' = '+b+' · '+a,0],['('+a+' + '+b+') + '+k+' = '+a+' + ('+b+' + '+k+')',1],['('+a+' · '+b+') · '+k+' = '+a+' · ('+b+' · '+k+')',1],[k+' · ('+a+' + '+b+') = '+k+a+' + '+k+b,2]],c=pick(L);
+  var WHY=['Das Kommutativgesetz vertauscht: $a + b = b + a$. Hier wird aber etwas anderes gemacht.','Das Assoziativgesetz versetzt Klammern: $(a + b) + c = a + (b + c)$. Hier wird aber etwas anderes gemacht.','Das Distributivgesetz verteilt einen Faktor auf eine Summe: $a(b + c) = ab + ac$. Hier wird aber etwas anderes gemacht.'];
+  return MC({q:'**Welches** Rechengesetz wird hier angewendet?',show:c[0],opts:[0,1,2].map(function(i){return {t:LAWS[i],ok:i===c[1],why:WHY[i]};}),
+    hints:[H('**Schau**, was sich von links nach rechts verändert: die Reihenfolge, die Klammern oder wird ein Faktor verteilt?'),H('Kommutativ: vertauschen. Assoziativ: Klammern versetzen. Distributiv: verteilen.')]});}
+function statement(lv){var v=pick(['x','a','n']),k=ri(2,6),m=ri(2,6);
+  var S=pick([
+   {s:'Tim sagt: $'+k+' + '+m+v+' = '+(k+m)+v+'$.',ok:'Falsch: $'+k+'$ und $'+m+v+'$ sind nicht gleichartig.',w:[['Richtig: $'+k+' + '+m+' = '+(k+m)+'$.','Die Zahl $'+k+'$ hat keine Variable. Sie ist nicht gleichartig zu $'+m+v+'$.'],['Richtig, das stimmt zumindest für $'+v+' = 1$.','Für $'+v+' = 1$ stimmt es zufällig. Äquivalent heißt: für **alle** Zahlen. Für $'+v+' = 2$ ist es schon falsch.']]},
+   {s:'Mia sagt: Für $'+v+' = 2$ gilt $'+v+' + '+v+' = 4$ und $'+v+'^2 = 4$. Also sind $'+v+' + '+v+'$ und $'+v+'^2$ äquivalent.',ok:'Falsch: Ein einzelnes Beispiel beweist keine Äquivalenz.',w:[['Richtig: Die Werte sind gleich.','Gleich sind sie nur für $'+v+' = 2$ (und $0$). Für $'+v+' = 3$ ergibt sich $6$ und $9$.'],['Richtig, wenn man noch $'+v+' = 0$ prüft.','Auch zwei Beispiele reichen nicht. Äquivalenz zeigt man mit Rechengesetzen.']]},
+   {s:'Ben sagt: $'+k+'('+v+' + '+m+') = '+k+v+' + '+m+'$.',ok:'Falsch: $'+k+'$ muss mit beiden Summanden multipliziert werden.',w:[['Richtig: Man multipliziert das $'+v+'$ mit $'+k+'$.','Distributivgesetz: Auch $'+m+'$ wird mit $'+k+'$ multipliziert.'],['Richtig, das ist das Kommutativgesetz.','Hier wird kein Faktor vertauscht, sondern verteilt (Distributivgesetz).']]},
+   {s:'Lea sagt: $'+v+' · '+k+' · '+v+' = '+k+v+'^2$.',ok:'Richtig: Faktoren vertauschen und $'+v+' · '+v+' = '+v+'^2$.',okR:1,w:[['Falsch: Es müsste $'+k+'2'+v+'$ heißen.','$'+v+' · '+v+'$ schreibt man als Potenz $'+v+'^2$.'],['Falsch: Man darf die Faktoren nicht vertauschen.','Doch: Kommutativgesetz der Multiplikation.']]}]);
+  return MC({q:'**Stimmt** die Aussage? **Wähle** die richtige Begründung.',showT:S.s,opts:[{t:S.ok,ok:1}].concat(S.w.map(function(w){return {t:w[0],why:w[1]};})),
+    hints:[H('**Prüfe** mit Rechengesetzen, ob man den linken Term in den rechten umformen kann.'),H('Ein Zahlenbeispiel kann nur **widerlegen**, nie beweisen.')]});}
+function match1(){var v=pick(['x','a','n']),k=ri(2,5),m=ri(2,5);
+  return MATCH({q:'**Ordne** jedem Term links den äquivalenten Term rechts **zu**.',L:[{m:v+' + '+v},{m:v+' · '+v},{m:k+' · '+v+' · '+m},{m:k+'('+v+' + 1)'}],R:[{m:'2'+v},{m:v+'^2'},{m:(k*m)+v},{m:k+v+' + '+k}],key:[0,1,2,3],
+    why:['$'+v+' + '+v+'$ ist eine Summe aus zwei gleichen Summanden.','$'+v+' · '+v+'$ ist ein Produkt aus zwei gleichen Faktoren.','Zahlen multiplizieren: $'+k+' · '+m+' = '+k*m+'$.','Distributivgesetz: $'+k+'$ mal jeden Summanden.'],
+    hints:[H('**Forme** jeden linken Term mit einem Rechengesetz um.'),H('Summe gleicher Summanden: Zahl davor. Produkt gleicher Faktoren: Potenz.')]});}
+function gap1(lv){var v=pick(['x','a','y']),k=ri(2,9),m=ri(2,9);
+  var c=lv<2?pick([[k+'('+v+' + □) = '+k+v+' + '+k*m,[{ans:''+m,why:'$'+k+' · □ = '+k*m+'$: Welche Zahl mal $'+k+'$ ergibt $'+k*m+'$?'}]],['□('+v+' + '+m+') = '+k+v+' + '+k*m,[{ans:''+k,why:'Der Faktor vor der Klammer muss $'+v+'$ zu $'+k+v+'$ machen.'}]]])
+    :pick([['□ · ('+v+' − '+m+') = '+k+v+' − '+k*m,[{ans:''+k,why:'Welcher Faktor macht aus $'+v+'$ den Summanden $'+k+v+'$?'}]],['('+v+' + □) · '+k+' = '+k+v+' + '+k*m,[{ans:''+m,why:'$□ · '+k+' = '+k*m+'$.'}]],[k+v+' + '+m+v+' = □'+v,[{ans:''+(k+m),why:'Addiere die Koeffizienten der gleichartigen Summanden.'}]]]);
+  return GAP({q:'**Ergänze** die Lücke so, dass beide Seiten äquivalent sind.',tpl:c[0],gaps:c[1],vars:[v],
+    hints:[H('**Welches** Rechengesetz verbindet die beiden Seiten?'),H('Beim Distributivgesetz wird der Faktor vor der Klammer mit jedem Summanden multipliziert.'),H(c[1][0].why)]});}
+function select1(){var a=pick(['a','x']),k=ri(2,6);
+  var items=[{m:k+a+' + '+2*k,ok:1},{m:2*k+' + '+a+' · '+k,ok:1},{m:'('+a+' + 2) · '+k,ok:1},{m:k+a+' + 2',why:'Die $2$ wurde nicht mit $'+k+'$ multipliziert.'},{m:k+' + '+a+' + 2',why:'Hier wird $'+k+'$ addiert statt multipliziert.'},{m:(k+2)+a,why:'Das Distributivgesetz verteilt den Faktor. Es fasst nicht $'+k+'$ und $2$ zusammen.'}];
+  return SEL({q:'**Tippe alle** Terme an, die zu $'+k+'('+a+' + 2)$ äquivalent sind. **Prüfe** dann.',items:items,
+    hints:[H('**Forme** $'+k+'('+a+' + 2)$ mit dem Distributivgesetz um.'),H('$'+k+'('+a+' + 2) = '+k+a+' + '+2*k+'$. Welche Terme kann man durch Vertauschen daraus machen?')]});}
+function find1(lv){var v=pick(['x','a','n']),k=ri(2,7),m=ri(2,9),n=ri(1,9),ab=vp();
+  var f=lv<2?pick([[k+'('+v+' + '+m+')',m+' · '+k+' + '+v+' · '+k,k+v+' + '+k*m],[k+v+' + '+m+v+' + '+n,n+' + '+k+v+' + '+m+v,(k+m)+v+' + '+n]])
+            :pick([[v+'^2 + '+k+v,k+v+' + '+v+' · '+v,v+'('+v+' + '+k+')'],[k+ab[0]+ab[1]+' − '+m+ab[0],ab[1]+ab[0]+' · '+k+' − '+m+ab[0],ab[0]+'('+k+ab[1]+' − '+m+')']]);
+  return TT('equiv',{q:'**Gib** einen Term **an**, der zu $'+f[0]+'$ äquivalent ist, aber anders aussieht. **Begründe** für dich mit einem Rechengesetz.',term:f[0],exclude:[[f[0],'Das ist derselbe Term. Forme ihn mit einem Rechengesetz um.'],[f[1],'Das ist das Beispiel aus dem Tipp. Finde einen eigenen Term.']],sols:[f[2],f[1]],
+    hints:[H('**Nutze** ein Rechengesetz: Summanden oder Faktoren vertauschen, ausmultiplizieren, zusammenfassen oder ausklammern.'),H('Zum Beispiel ist $'+f[1]+'$ äquivalent. Dieses Beispiel gilt nicht als Lösung. Finde einen anderen Term.')]});}
+function reasonEq(){return MC({q:'**Warum** kann man durch Einsetzen von Zahlen **nicht** zeigen, dass zwei Terme äquivalent sind?',opts:[
+  {t:'Man müsste **alle** Zahlen einsetzen. Das ist unmöglich. Äquivalenz zeigt man mit Rechengesetzen.',ok:1},
+  {t:'Weil man sich beim Einsetzen verrechnen kann.',why:'Auch ohne Rechenfehler beweisen einzelne Beispiele nichts: Es könnte eine andere Zahl geben, für die es nicht stimmt.'},
+  {t:'Man kann es zeigen, wenn man mindestens drei Zahlen einsetzt.',why:'Auch drei Beispiele reichen nicht. $x^2$ und $x^3 − 2x^2 + 2x$ haben für $x = 0$, $1$ und $2$ dieselben Werte und sind trotzdem nicht äquivalent.'}],
+  hints:[H('**Denke** an Mias Beispiel: $x + x$ und $x^2$ für $x = 2$.'),H('Wie viele Zahlen gibt es?')]});}
+function stepsLaw(){var v=pick(['x','a']),k=ri(2,5),m=ri(2,9),n=ri(2,6);
+  var start=k+'('+v+' + '+m+') + '+n+v;
+  return MATCH({q:'**Begründe**: Ordne jedem Umformungsschritt das passende Rechengesetz **zu**.',start:start,
+    L:[{m:'= '+k+v+' + '+k*m+' + '+n+v},{m:'= '+k+v+' + '+n+v+' + '+k*m},{m:'= '+(k+n)+v+' + '+k*m}],
+    R:[{t:'Distributivgesetz'},{t:'Kommutativgesetz'},{t:'Gleichartige Summanden zusammenfassen'}],key:[0,1,2],
+    why:['Hier wird $'+k+'$ mit jedem Summanden der Klammer multipliziert.','Hier werden nur zwei Summanden vertauscht.','Hier werden $'+k+v+'$ und $'+n+v+'$ addiert.'],
+    hints:[H('**Vergleiche** jede Zeile mit der Zeile davor: Was hat sich verändert?'),H('Verteilt: Distributivgesetz. Vertauscht: Kommutativgesetz. Addiert: Zusammenfassen.')]});}
+
+function kioskCounter(){var k=ri(3,6),eq=Math.random()<0.5,tom=eq?k+'s + '+k:k+'s + 1';
+  return fin({kind:'counter',ctx:'Am Schulkiosk kostet ein Becher Saft $s$ Euro. Dazu kommt für jeden Becher $1$ Euro Pfand. Für '+k+' Becher stellen Lena und Tom einen Term für den Gesamtpreis auf.',n1:'Lenas Term',n2:'Toms Term',
+    t1:k+'(s + 1)',t2:tom,v:'s',eq:eq?1:0,law:2,vars:['s'],lawOpts:LAWS,
+    why:eq?'Distributivgesetz: $'+k+'(s + 1) = '+k+'s + '+k+'$. Beide zählen das Pfand für jeden Becher.':'$'+k+'(s + 1) = '+k+'s + '+k+'$: Das Pfand muss für **jeden** Becher bezahlt werden. Tom zählt es nur einmal.',
+    hints0:[H('**Wie oft** muss das Pfand bezahlt werden?'),H('Diese Produkte entstehen bei Lenas Term:',{vis:grid([''+k],['s','1'])}),H('$'+k+'(s + 1) = '+k+'s + '+k+' · 1$. Steht das auch bei Tom?')],
+    hints1:eq?[H('**Welche** Umformung führt von Lenas zu Toms Term?'),H('Eine Zahl vor einer Klammer wird auf beide Summanden verteilt.')]
+             :[H('**Wähle** einen Preis für $s$, zum Beispiel $2$ Euro, und **berechne** beide Terme.'),H('Rechne zuerst die Klammer aus, dann mal '+k+'.')]});}
+function kioskSach(){var k1=ri(2,5),l1=ri(2,4),k2=ri(2,4),l2=ri(2,5),K=k1+k2,L=l1+l2;
+  return SACH({ctx:'Am Schulkiosk kostet eine Breze $b$ Euro und ein Becher Saft $s$ Euro. Mia kauft für ihre Gruppe '+k1+' Brezen und '+l1+' Becher Saft, Ben kauft '+k2+' Brezen und '+l2+' Becher Saft.',ask:'**Gib** einen Term für den Gesamtpreis beider Einkäufe **an** und **vereinfache** ihn.',
+    term:sm([co(k1,'b'),co(l1,'s'),co(k2,'b'),co(l2,'s')]),vars:['b','s'],
+    steps:[[sm([co(k1,'b'),co(k2,'b'),co(l1,'s'),co(l2,'s')]),'Gleichartige zusammenstellen: Brezen zu Brezen, Saft zu Saft'],[sm([co(K,'b'),co(L,'s')]),'Koeffizienten addieren']],
+    traps:[[co(K+L,'bs'),'$b$ und $s$ sind **nicht gleichartig**: Brezenpreise und Saftpreise kann man nicht zu einem Summanden zusammenfassen.'],[co(K+L,'b'),'Brezen und Saft haben verschiedene Preise: $b$ und $s$ bleiben getrennt.']],
+    hints0:[H('**Schreibe** zuerst Mias Einkauf als Term, dann Bens Einkauf.'),H('Mia: $'+sm([co(k1,'b'),co(l1,'s')])+'$, Ben: $'+sm([co(k2,'b'),co(l2,'s')])+'$. Jetzt zusammenzählen.',{vis:{type:'tiles',m:sm([co(k1,'b'),co(l1,'s'),co(k2,'b'),co(l2,'s')]),sort:1}}),H('Brezen: $'+k1+' + '+k2+' = □$, Saft: $'+l1+' + '+l2+' = □$')],
+    follow:{q:'**Was bedeutet** der Summand $'+co(L,'s')+'$ in deinem Ergebnis?',opts:[{t:'Den Preis für alle '+L+' Becher Saft zusammen.',ok:1},{t:L+' Euro.',why:'$'+L+'s = '+L+' · s$: '+L+'-mal der Preis eines Bechers, nicht '+L+' Euro.'},{t:'Die Anzahl aller gekauften Sachen.',why:'Das wäre $'+K+' + '+L+'$. $'+L+'s$ ist ein Preis.'}]},
+    hints1:[H('$'+L+'s = '+L+' · s$. **Was** ist $s$?')]});}
+function gardenSach(){var k=ri(1,5);
+  return SACH({ctx:'Ein quadratisches Hochbeet im Schulgarten hat die Seitenlänge $a$ (in dm). Für das Fest wird jede Seite um '+k+' dm verlängert.',ask:'**Gib** einen Term für den neuen Flächeninhalt **an** und **vereinfache** ihn.',term:'(a + '+k+')^2',vars:['a'],vis:{type:'rect',w:'a',h:'a',w2:'a + '+k,h2:'a + '+k},
+    steps:[['a^2 + 2 · a · '+k+' + '+k+'^2','Plusformel'],[pstr(P('(a + '+k+')^2')),'Ausrechnen']],traps:[['a^2 + '+k*k,'Das gemischte Glied fehlt. Im Bild sind das die beiden Streifen am Rand.']],
+    hints0:[H('**Welche** Seitenlänge hat das neue Beet?'),H('Neuer Flächeninhalt: $(a + '+k+')^2$. Welche Formel passt?',{vis:grid(['a',''+k],['a',''+k])}),H('$a^2 + 2 · a · '+k+' + '+k+'^2$')],
+    follow:{q:'**Um wie viel** ist der Flächeninhalt gewachsen?',opts:[{m:sm([co(2*k,'a'),''+k*k]),ok:1},{m:''+k*k,why:'Dazu kommen auch die beiden Randstreifen mit je $'+k+'a$.'},{m:co(2*k,'a'),why:'Auch das kleine Eckquadrat mit $'+k*k+'$ dm² kommt dazu.'}]},
+    hints1:[H('**Ziehe** vom neuen Flächeninhalt den alten Flächeninhalt $a^2$ ab.')]});}
+
+/* ===================== Raum 2: Potenzen ===================== */
+function powSimple(lv){var b=v1(),m=ri(2,5),n=ri(3,5),k=ri(2,6),l=ri(2,6);
+  if(lv===0&&Math.random()<0.5)return TT('simplify',{term:b+'^'+m+' · '+b+'^'+n,steps:[[b+'^'+(m+n),'Gleiche Basis: Exponenten addieren ($'+m+' + '+n+'$)']],
+    traps:[[b+'^'+(m*n),'Bei **gleicher Basis** werden die Exponenten **addiert**, nicht multipliziert.']],
+    hints:[H('**Welche** Basis haben beide Potenzen?'),H('Zähle die Faktoren $'+b+'$.',{vis:{type:'chips',items:[[b,m],[b,n]]}}),H('$'+b+'^'+m+' · '+b+'^'+n+' = '+b+'^{'+m+' + '+n+'}$')]});
+  return TT('simplify',{term:k+b+'^'+m+' · '+l+b+'^'+n,steps:[[k+' · '+l+' · '+b+'^'+m+' · '+b+'^'+n,'Kommutativgesetz: Zahlen nach vorne'],[k*l+b+'^'+(m+n),'Zahlen multiplizieren, Exponenten addieren']],
+    traps:[[(k+l)+b+'^'+(m+n),'Die Zahlen $'+k+'$ und $'+l+'$ stehen in einem **Produkt**: Sie werden multipliziert, nicht addiert.'],[k*l+b+'^'+(m*n),'Bei gleicher Basis werden die Exponenten **addiert**.']],
+    hints:[H('**Sortiere** in Gedanken: Zahlen zu Zahlen, Potenzen zu Potenzen.',{m:'[1:'+k+'] · [2:'+b+'^'+m+'] · [1:'+l+'] · [2:'+b+'^'+n+']'}),H('Zahlen multiplizieren. Bei gleicher Basis Exponenten addieren.',{vis:{type:'chips',items:[[b,m],[b,n]]}}),H('$'+k+' · '+l+' · '+b+'^{'+m+' + '+n+'} = □$')]});}
+function powMC(){var x=v1(),m=ri(2,5),n=ri(3,6);
+  return MC({q:'**Vereinfache** $'+x+'^'+m+' · '+x+'^'+n+'$ so weit wie möglich. **Wähle** das richtige Ergebnis.',opts:[{m:x+'^'+(m+n),ok:1},{m:x+'^'+(m*n),why:'Multipliziert werden Exponenten nur bei einer **Potenz von einer Potenz**. Hier zählst du $'+m+' + '+n+'$ Faktoren.'},{m:'2'+x+'^'+(m+n),why:'Es entsteht kein Faktor $2$. Du zählst nur die Faktoren $'+x+'$.'},{m:x+'^'+(m+n)+' + '+x,why:'Beim Multiplizieren entsteht keine Summe.'}].slice(0,4),
+    hints:[H('**Zähle**, wie viele Faktoren $'+x+'$ es insgesamt sind.',{vis:{type:'chips',items:[[x,m],[x,n]]}})]});}
+function powMatch(){var a=pick(['a','x']),b=a==='a'?'b':'y';
+  return MATCH({q:'**Ordne** jedem Term den vereinfachten Term **zu**.',L:[{m:a+'^3 · '+a+'^2'},{m:'('+a+'^3)^2'},{m:a+'^2 · '+b+'^2'},{m:'2'+a+' · 3'+a}],R:[{m:a+'^5'},{m:a+'^6'},{m:'('+a+b+')^2'},{m:'6'+a+'^2'}],key:[0,1,2,3],
+    why:['Gleiche Basis: Exponenten addieren, $3 + 2$.','Potenz von Potenz: $'+a+'^3 · '+a+'^3$, also $3 · 2$.','Gleicher Exponent: Basen multiplizieren.','Zahlen multiplizieren und $'+a+' · '+a+' = '+a+'^2$.'],
+    hints:[H('**Achte** darauf: Werden Potenzen multipliziert, oder wird eine Potenz potenziert?'),H('$a^m · a^n = a^{m+n}$, $(a^m)^n = a^{m · n}$, $a^n · b^n = (ab)^n$')]});}
+function powGap(lv){var a=v1(),m=ri(2,5),n=ri(2,5),k=ri(2,3),e=ri(2,3);
+  if(lv<2)return GAP({q:'**Ergänze** den fehlenden Exponenten.',tpl:a+'^□ · '+a+'^'+n+' = '+a+'^'+(m+n),gaps:[{ans:''+m,why:'$□ + '+n+' = '+(m+n)+'$'}],vars:[a],
+    hints:[H('**Wie** rechnet man bei gleicher Basis mit den Exponenten?'),H('Die Exponenten werden addiert: $□ + '+n+' = '+(m+n)+'$.')]});
+  return GAP({q:'**Ergänze** beide Lücken.',tpl:'(□'+a+'^'+m+')^'+e+' = '+Math.pow(k,e)+a+'^□',gaps:[{ans:''+k,why:'Welche Zahl hoch $'+e+'$ ergibt $'+Math.pow(k,e)+'$?'},{ans:''+(m*e),why:'Potenz von Potenz: $'+m+' · '+e+'$.'}],vars:[a],
+    hints:[H('**In** der Klammer wird **jeder** Faktor hoch $'+e+'$ genommen.'),H('$(□)^'+e+' = '+Math.pow(k,e)+'$ und $('+a+'^'+m+')^'+e+' = '+a+'^{'+m+' · '+e+'}$')]});}
+function powSq(lv){var b=v1(),k=ri(2,5),m=ri(2,4),n=ri(2,3);
+  if(Math.random()<0.6)return TT('simplify',{term:'('+k+b+'^'+m+')^2',steps:[[k+b+'^'+m+' · '+k+b+'^'+m,'Quadrieren heißt: mit sich selbst multiplizieren'],[k*k+b+'^'+(2*m),'Zahlen multiplizieren, Exponenten addieren']],
+    traps:[[k+b+'^'+(2*m),'Auch die Zahl in der Klammer wird quadriert: $'+k+'^2 = '+k*k+'$.'],[k*k+b+'^'+(m+2),'Potenz von Potenz: $('+b+'^'+m+')^2 = '+b+'^'+m+' · '+b+'^'+m+'$. Die Exponenten werden multipliziert.'],[2*k+b+'^'+(2*m),'Quadrieren heißt nicht verdoppeln: $'+k+'^2 = '+k*k+'$.']],
+    hints:[H('**Was** steht in der Klammer? Eine Zahl **und** eine Potenz.',{m:'([1:'+k+'][2:'+b+'^'+m+'])^2'}),H('Jeder Faktor wird quadriert: $('+k+')^2$ und $('+b+'^'+m+')^2$.'),H('$'+k+'^2 · '+b+'^{'+m+' · 2} = □$')]});
+  return TT('simplify',{term:'('+b+'^'+m+')^'+n,steps:[[b+'^'+(m*n),'Potenz von Potenz: Exponenten multiplizieren']],traps:[[b+'^'+(m+n),'Das ist eine **Potenz von einer Potenz**: $'+n+'$-mal der Faktor $'+b+'^'+m+'$. Die Exponenten werden multipliziert.']],
+    hints:[H('**Schreibe** die Potenz als Produkt: $'+n+'$-mal $'+b+'^'+m+'$.'),H('Zähle die Faktoren.',{vis:{type:'chips',items:Array.apply(null,Array(n)).map(function(){return [b,m];})}}),H('$'+n+' · '+m+' = □$')]});}
+function powForm(lv){var ab=vp(),a=ab[0],c=ab[1],n=ri(2,3),q=ri(2,3);
+  if(lv===1){if(Math.random()<0.5)return TT('power',{term:a+'^'+n+' · '+c+'^'+n,sol:'('+a+c+')^'+n,steps:[['('+a+c+')^'+n,'Gleicher Exponent: $a^n · b^n = (ab)^n$']],hints:[H('**Vergleiche** die Exponenten.'),H('Gleicher Exponent: Basen in eine Klammer, Exponent dahinter.')]});
+    return TT('power',{term:Math.pow(q,n)+a+'^'+n+c+'^'+n,sol:'('+q+a+c+')^'+n,steps:[[q+'^'+n+' · '+a+'^'+n+' · '+c+'^'+n,'$'+Math.pow(q,n)+' = '+q+'^'+n+'$'],['('+q+a+c+')^'+n,'Gleicher Exponent zusammenfassen']],hints:[H('**Schreibe** auch die Zahl $'+Math.pow(q,n)+'$ als Potenz mit Exponent $'+n+'$.'),H('$'+Math.pow(q,n)+' = □^'+n+'$')]});}
+  if(Math.random()<0.5)return TT('power',{term:Math.pow(q,4)+a+'^4'+c+'^4',sol:'('+q+a+c+')^4',steps:[[q+'^4 · '+a+'^4 · '+c+'^4','$'+Math.pow(q,4)+' = '+q+'^4$'],['('+q+a+c+')^4','Gleicher Exponent zusammenfassen']],hints:[H('**Welche** Zahl hoch 4 ergibt $'+Math.pow(q,4)+'$?'),H('Alle Faktoren haben dann den Exponenten 4.')]});
+  return TT('power',{term:a+'^'+(2*n)+c+'^'+n,sol:'('+a+'^2'+c+')^'+n,steps:[['('+a+'^2)^'+n+' · '+c+'^'+n,'$'+a+'^'+(2*n)+' = ('+a+'^2)^'+n+'$'],['('+a+'^2'+c+')^'+n,'Gleicher Exponent zusammenfassen']],hints:[H('**Welcher** gemeinsame Exponent passt zu $'+a+'^'+(2*n)+'$ und $'+c+'^'+n+'$?'),H('$'+a+'^'+(2*n)+' = ('+a+'^□)^'+n+'$')]});}
+function powSign(){var b=v1(),m=ri(3,5),e=pick([2,3]);
+  return MC({q:'**Vereinfache** $(−'+b+')^'+e+' · '+b+'^'+m+'$ so weit wie möglich. **Wähle** das richtige Ergebnis.',opts:[{m:(e===3?'−':'')+b+'^'+(m+e),ok:1},{m:(e===3?'':'−')+b+'^'+(m+e),why:e===2?'Zwei negative Faktoren ergeben ein **positives** Produkt.':'Drei negative Faktoren ergeben ein **negatives** Produkt.'},{m:(e===3?'−':'')+b+'^'+(m*e),why:'Gleiche Basis: Exponenten **addieren**.'}],
+    hints:[H('**Schreibe** $(−'+b+')^'+e+'$ als Produkt aus $'+e+'$ Faktoren $(−'+b+')$.'),H('Gerade Anzahl Minuszeichen: Plus. Ungerade Anzahl: Minus.')]});}
+function stepsPow(){var a=v1(),k=ri(2,4),m=ri(3,4),b=v1();
+  var T=pick([
+   {start:'('+k+a+'^'+m+')^2',lines:[k+a+'^'+(2*m)],bad:0,ok:'Die Zahl $'+k+'$ wurde nicht quadriert.',w:['Die Exponenten hätten addiert werden müssen.','Man darf die Klammer gar nicht auflösen.']},
+   {start:k+a+'^'+m+' · '+(k+1)+a+'^2',lines:[k*(k+1)+a+'^'+(2*m)],bad:0,ok:'Bei gleicher Basis werden die Exponenten addiert, nicht multipliziert.',w:['Die Zahlen hätten addiert werden müssen.','Die Basis hätte quadriert werden müssen.']},
+   {start:'(−'+a+')^3 · '+a+'^'+m,lines:[a+'^3 · '+a+'^'+m,a+'^'+(m+3)],bad:0,ok:'$(−'+a+')^3$ ist negativ: drei Minuszeichen ergeben Minus.',w:['Die Exponenten hätten multipliziert werden müssen.','In der zweiten Zeile hätte $'+a+'^'+(3*m)+'$ stehen müssen.']}]);
+  return stepsTask(T);}
+function powReason(){return MC({q:'**Begründe**: Warum ist $(a^3)^2 = a^6$ und nicht $a^9$ oder $a^5$?',opts:[
+  {t:'$(a^3)^2 = a^3 · a^3$: zweimal drei Faktoren $a$, also $2 · 3 = 6$.',ok:1},
+  {t:'Man rechnet immer $3 · 2$, das ist eine feste Regel.',why:'Die Regel stimmt, ist aber keine Begründung. Begründe, **warum** man multipliziert: zweimal drei Faktoren.'},
+  {t:'Weil $3 + 2 = 5$ falsch ist und $3^2 = 9$ zu groß ist.',why:'Das schließt nur Antworten aus. Eine Begründung erklärt, woher die $6$ kommt.'}],
+  hints:[H('**Schreibe** $(a^3)^2$ als Produkt.')]});}
+function powCube(){var k=pick([2,3]);
+  return SACH({ctx:'Im Werkraum wird eine würfelförmige Losbox mit der Kantenlänge $a$ gebaut. Für die Hauptpreise soll eine Box entstehen, deren Kantenlänge '+(k===2?'doppelt':'dreimal')+' so groß ist.',ask:'**Gib** einen Term für das neue Volumen **an** und **vereinfache** ihn.',term:'('+k+'a)^3',vars:['a'],
+    steps:[[k+'a · '+k+'a · '+k+'a','Volumen: Kantenlänge hoch 3'],[Math.pow(k,3)+'a^3','Ausrechnen']],traps:[[k+'a^3','Auch $'+k+'$ wird hoch 3 genommen: $('+k+'a)^3 = '+k+'^3a^3$.']],
+    hints0:[H('**Welche** Kantenlänge hat der neue Würfel?'),H('Volumen eines Würfels: $V = a · a · a = a^3$. Setze $'+k+'a$ ein.'),H('$('+k+'a)^3 = '+k+'^3 · a^3$')],
+    follow:{q:'**Wie ändert sich** das Volumen?',opts:[{t:'Es wird '+Math.pow(k,3)+'-mal so groß.',ok:1},{t:'Es wird '+k+'-mal so groß.',why:'Alle drei Kanten werden '+(k===2?'verdoppelt':'verdreifacht')+': $'+k+' · '+k+' · '+k+' = '+Math.pow(k,3)+'$.'},{t:'Es wird '+3*k+'-mal so groß.',why:'$'+k+'^3 = '+Math.pow(k,3)+'$, nicht $3 · '+k+'$.'}]},
+    hints1:[H('**Vergleiche** $'+Math.pow(k,3)+'a^3$ mit dem alten Volumen $a^3$.')]});}
+
+/* ===================== Raum 3: Klammer-Werkstatt ===================== */
+function selLike(lv){var x=pick(['x','a']),y=x==='x'?'y':'b',k=ri(2,7);
+  var base=lv<2?{m:k+x,key:x}:{m:k+x+'^2'+y,key:'x2y'};
+  var items=lv<2?[{m:'−'+ri(2,9)+x,ok:1},{m:x,ok:1},{m:ri(2,9)+x+'^2',why:'$'+x+'^2$ hat einen anderen Exponenten als $'+x+'$.'},{m:ri(2,9)+x+y,why:'Hier kommt noch $'+y+'$ dazu.'},{m:''+ri(2,9),why:'Eine Zahl ohne Variable ist nicht gleichartig zu $'+k+x+'$.'},{m:ri(2,9)+x,ok:1}]
+                 :[{m:'−'+ri(2,9)+y+x+'^2',ok:1},{m:x+'^2'+y,ok:1},{m:ri(2,9)+x+y+'^2',why:'Hier hat $'+y+'$ den Exponenten 2, nicht $'+x+'$.'},{m:ri(2,9)+x+'^2',why:'Hier fehlt $'+y+'$.'},{m:ri(2,9)+x+y,why:'Hier hat $'+x+'$ den Exponenten 1.'},{m:ri(2,5)+y+' · '+x+'^2',ok:1}];
+  return SEL({q:'**Tippe alle** Summanden an, die zu $'+base.m+'$ **gleichartig** sind.',items:items,
+    hints:[H('**Gleichartig** heißt: genau dieselben Variablen mit denselben Exponenten. Die Zahl davor ist egal.'),H(lv<2?'Gesucht sind alle Summanden der Form „Zahl mal $'+x+'$“.':'Gesucht: $'+x+'$ hoch 2 und $'+y+'$ hoch 1, in beliebiger Reihenfolge.')]});}
+function likeTerms(lv){var ab=vp(),a=ab[0],b=ab[1],k=ri(3,9),m=ri(1,k-1),l=ri(1,8),n=ri(1,6);
+  if(lv===0){var term=sm([co(k,a),co(l,b),co(-m,a),co(n,b)]);
+    return TT('simplify',{term:term,steps:[[sm([co(k,a),co(-m,a),co(l,b),co(n,b)]),'Gleichartige zusammenstellen (Kommutativgesetz)'],[sm([co(k-m,a),co(l+n,b)]),'Koeffizienten addieren']],
+      traps:[[co(k-m+l+n,a+b),'$'+a+'$ und $'+b+'$ sind **nicht gleichartig**. Man darf sie nicht zu einem Summanden zusammenfassen.'],[sm([co(k+m,a),co(l+n,b)]),'Achte auf das **Minus** vor $'+co(m,a)+'$.']],
+      hints:[H('**Markiere** gleichartige Summanden mit derselben Farbe.',{m:colorLike(term)}),H('Lege gleiche Bausteine zusammen.',{vis:{type:'tiles',m:term,sort:1}}),H('$'+k+a+' − '+co(m,a)+' = □'+a+'$ und $'+co(l,b)+' + '+co(n,b)+' = □'+b+'$')]});}
+  var x=a,y=b,K=ri(4,9),L=ri(1,K-1),M=ri(2,9),t=sm([co(K,x+'^2'),co(M,x),co(-L,x+'^2'),x]);
+  return TT('simplify',{term:t,steps:[[sm([co(K,x+'^2'),co(-L,x+'^2'),co(M,x),x]),'Gleichartige zusammenstellen'],[sm([co(K-L,x+'^2'),co(M+1,x)]),'Koeffizienten addieren']],
+    traps:[[co(K-L+M+1,x+'^3'),'$'+x+'^2$ und $'+x+'$ sind nicht gleichartig: Die Exponenten sind verschieden. Beim Addieren ändert sich kein Exponent.'],[co(K-L+M+1,x+'^2'),'$'+x+'^2$ und $'+x+'$ sind nicht gleichartig.'],[sm([co(K-L,x+'^2'),co(M,x)]),'Das einzelne $'+x+'$ bedeutet $1'+x+'$. Es gehört zu den $'+x+'$-Summanden.']],
+    hints:[H('**Markiere** gleichartige Summanden mit derselben Farbe.',{m:colorLike(t)}),H('Lege gleiche Bausteine zusammen.',{vis:{type:'tiles',m:t,sort:1}}),H('Ein einzelnes $'+x+'$ ist $1'+x+'$.')]});}
+function minusMC(){var x=pick(['x','a']),k=ri(4,9),l=ri(1,k-1),m=ri(2,9);
+  return MC({q:'**Vereinfache** $'+co(k,x)+' − ('+co(l,x)+' + '+m+')$ so weit wie möglich. **Wähle** das richtige Ergebnis.',opts:[{m:sm([co(k-l,x),'−'+m]),ok:1},{m:sm([co(k-l,x),''+m]),why:'Vor der Klammer steht ein **Minus**: Aus $+'+m+'$ wird $−'+m+'$.'},{m:sm([co(k+l,x),''+m]),why:'Das Minus gilt für die **ganze** Klammer, also auch für $'+co(l,x)+'$.'}],
+    hints:[H('**Was** passiert bei einem Minus vor der Klammer?',{vis:{type:'flip',a:co(l,x)+' + '+m}})]});}
+function expandGap(lv){var a=pick(['a','x']),b=a==='a'?'b':'y',k=ri(2,6),l=ri(2,6),m=ri(2,9);
+  if(lv<2)return GAP({q:'**Ergänze** die Lücke.',tpl:k+'('+co(l,a)+' − □) = '+co(k*l,a)+' − '+k*m,gaps:[{ans:''+m,why:'$'+k+' · □ = '+k*m+'$'}],vars:[a],
+    hints:[H('**Jeder** Summand in der Klammer wird mit $'+k+'$ multipliziert.'),H('Diese Produkte musst du bilden:',{vis:grid([''+k],[co(l,a),'−□'])}),H('$'+k+' · □ = '+k*m+'$')]});
+  var K=ri(2,5),L=ri(1,5),M=ri(1,5);while(!cop(L,M))M=ri(1,5);
+  return GAP({q:'**Ergänze** beide Lücken. Der Faktor vor der Klammer ist vollständig ausgeklammert.',tpl:sm([co(K*L,a+'^2'),co(-K*M,a)])+' = '+K+a+'(□ − □)',gaps:[{ans:co(L,a),why:'$'+K+a+' · □ = '+co(K*L,a+'^2')+'$'},{ans:''+M,why:'$'+K+a+' · □ = '+co(K*M,a)+'$'}],vars:[a],
+    hints:[H('**Teile** jeden Summanden in Gedanken durch $'+K+a+'$.'),H('$'+co(K*L,a+'^2')+' = '+K+a+' · □$ und $'+co(K*M,a)+' = '+K+a+' · □$')]});}
+function expand(lv){var ab=vp(),a=ab[0],b=ab[1],k=ri(2,9),l=ri(2,9);
+  if(lv===0)return TT('simplify',{term:k+'('+co(l,a)+' − '+b+')',steps:[[k+' · '+l+a+' − '+k+' · '+b,'Distributivgesetz: $'+k+'$ mal jeden Summanden'],[sm([co(k*l,a),co(-k,b)]),'Ausrechnen']],
+    traps:[[sm([co(k*l,a),'−'+b]),'**Jeder** Summand in der Klammer wird mit $'+k+'$ multipliziert, auch $'+b+'$.'],[sm([co(k+l,a),co(-k,b)]),'$'+k+' · '+l+a+'$: Die Zahlen werden multipliziert.']],
+    hints:[H('**Welches** Gesetz passt zu einer Zahl vor einer Klammer?'),H('Diese Produkte musst du bilden:',{vis:grid([''+k],[co(l,a),'−'+b])}),H('$'+k+' · '+l+a+' − '+k+' · '+b+'$')]});
+  var L=ri(2,9);
+  if(lv===1)return TT('simplify',{term:'−'+k+'('+a+' − '+L+') + '+co(l,a),steps:[[sm(['−'+k+a,''+k*L,co(l,a)]),'$−'+k+'$ mal jeden Summanden; $(−'+k+') · (−'+L+') = +'+k*L+'$'],[pstr(P('−'+k+'('+a+' − '+L+') + '+co(l,a))),'Gleichartige zusammenfassen']],
+    traps:[[pstr(P(sm(['−'+k+a,'−'+k*L,co(l,a)]))),'**Minus mal Minus** ergibt Plus: $(−'+k+') · (−'+L+') = +'+k*L+'$.'],[pstr(P(sm(['−'+k+a,''+L,co(l,a)]))),'Auch $'+L+'$ wird mit $−'+k+'$ multipliziert.']],
+    hints:[H('**Achte** auf das Vorzeichen des Faktors vor der Klammer.',{m:'[3:−'+k+']('+a+' − '+L+') + '+co(l,a)}),H('Diese Produkte musst du bilden:',{vis:grid(['−'+k],[a,'−'+L])}),H('$−'+k+a+' + □ + '+co(l,a)+'$')]});
+  var n=ri(2,5),p=ri(2,5),m=ri(2,5),q=ri(2,5),exp=sm([co(k*q,a),co(k*m,a+b),co(-n*p,a+'^2'),co(n,a+b)]);
+  return TT('simplify',{term:k+a+'('+q+' + '+m+b+') − '+n+a+'('+p+a+' − '+b+')',steps:[[exp,'Beide Klammern ausmultiplizieren, Vorzeichen beachten'],[pstr(P(exp)),'Gleichartige zusammenfassen']],
+    traps:[[pstr(P(sm([co(k*q,a),co(k*m,a+b),co(-n*p,a+'^2'),co(-n,a+b)]))),'$(−'+n+a+') · (−'+b+')$ ergibt $+'+n+a+b+'$.'],[pstr(P(sm([co(k*q,a),co(k*m,a+b),co(-n*p,a+'^2'),'−'+b]))),'Auch $−'+b+'$ wird mit $−'+n+a+'$ multipliziert.']],
+    hints:[H('**Markiere** die beiden Produkte. Der zweite Faktor ist $−'+n+a+'$.',{m:'[1:'+k+a+'('+q+' + '+m+b+')] [3:− '+n+a+'('+p+a+' − '+b+')]'}),H('Diese Produkte musst du bilden:',{vis:{type:'grids',list:[grid([k+a],[''+q,m+b]),grid(['−'+n+a],[p+a,'−'+b])]}}),H('Nach dem Ausmultiplizieren:',{m:colorLike(exp)})]});}
+function minusTerm(){var xy=vp(),x=xy[0],y=xy[1],k=ri(4,9),l=ri(1,k-1),m=ri(2,9),exp=sm([co(k,x),co(-l,x),co(m,y)]);
+  return TT('simplify',{term:co(k,x)+' − ('+co(l,x)+' − '+co(m,y)+')',steps:[[exp,'Minus vor der Klammer: Vorzeichen umdrehen'],[sm([co(k-l,x),co(m,y)]),'Zusammenfassen']],
+    traps:[[sm([co(k-l,x),co(-m,y)]),'Minus vor der Klammer: **Jedes** Vorzeichen in der Klammer dreht sich um. Aus $−'+co(m,y)+'$ wird $+'+co(m,y)+'$.'],[sm([co(k+l,x),co(m,y)]),'Auch $'+co(l,x)+'$ wird abgezogen.']],
+    hints:[H('**Markiere** das Rechenzeichen vor der Klammer.',{m:co(k,x)+' [3:−] ('+co(l,x)+' − '+co(m,y)+')'}),H('Minus vor der Klammer: Vorzeichen umdrehen.',{vis:{type:'flip',a:co(l,x)+' − '+co(m,y)}}),H('$'+co(k,x)+' − '+co(l,x)+' □ '+co(m,y)+'$: Welches Rechenzeichen gehört in die Lücke?')]});}
+function factor(lv){var a=pick(['a','x']),b=a==='a'?'b':'y',K=ri(2,6),L=ri(1,7),M=ri(1,9);while(!cop(L,M)||(L===1&&M===1))M=ri(1,9);
+  if(lv===1)return TT('factor',{term:sm([co(K*L,a),''+K*M]),sol:K+'('+sm([co(L,a),''+M])+')',steps:[[sm([K+' · '+co(L,a),K+' · '+M]),'Gemeinsamer Faktor $'+K+'$'],[K+'('+sm([co(L,a),''+M])+')','Ausklammern']],
+    hints:[H('**Welche** Zahl steckt in $'+K*L+'$ **und** in $'+K*M+'$?'),H('Größter gemeinsamer Teiler von $'+K*L+'$ und $'+K*M+'$.'),H('$'+co(K*L,a)+' = '+K+' · □$ und $'+K*M+' = '+K+' · □$')]});
+  var L2=ri(1,5),M2=ri(1,5),N=ri(1,5);while(gcd(gcd(L2,M2),N)!==1)N=ri(1,5);
+  if(Math.random()<0.5)return TT('factor',{term:sm([co(K*L,a+'^2'+b),co(-K*M,a+b+'^2')]),sol:K+a+b+'('+sm([co(L,a),co(-M,b)])+')',steps:[[sm([K+a+b+' · '+co(L,a),'−'+K+a+b+' · '+co(M,b)]),'Gemeinsamer Faktor $'+K+a+b+'$'],[K+a+b+'('+sm([co(L,a),co(-M,b)])+')','Ausklammern']],
+    hints:[H('**Prüfe** einzeln: Welche Zahl, wie viele $'+a+'$, wie viele $'+b+'$ stecken in **beiden** Summanden?'),H('Gemeinsam: die Zahl $'+K+'$, ein $'+a+'$ und ein $'+b+'$.'),H('$'+K+a+b+'(□ − □)$')]});
+  return TT('factor',{term:sm([co(K*L2,a+b+'^2'),co(-K*M2,a+b),co(K*N,a+'^2'+b)]),sol:K+a+b+'('+sm([co(L2,b),co(-M2,''),co(N,a)])+')',steps:[[sm([K+a+b+' · '+co(L2,b),'−'+K+a+b+' · '+M2,K+a+b+' · '+co(N,a)]),'Gemeinsamer Faktor in allen drei Summanden'],[K+a+b+'('+sm([co(L2,b),co(-M2,''),co(N,a)])+')','Ausklammern']],
+    hints:[H('**Suche** den Faktor, der in **allen drei** Summanden steckt.'),H('Gemeinsam sind $'+K+'$, ein $'+a+'$ und ein $'+b+'$.'),H('$'+K+a+b+'(□ − □ + □)$')]});}
+function matchExpand(){var a=pick(['x','a']),k=ri(2,5),m=ri(2,5);
+  return MATCH({q:'**Ordne** jedem Produkt die ausmultiplizierte Summe **zu**.',L:[{m:k+'('+a+' + '+m+')'},{m:k+'('+a+' − '+m+')'},{m:'−'+k+'('+a+' − '+m+')'},{m:a+'('+a+' + '+m+')'}],R:[{m:k+a+' + '+k*m},{m:k+a+' − '+k*m},{m:'−'+k+a+' + '+k*m},{m:a+'^2 + '+m+a}],key:[0,1,2,3],
+    why:['$'+k+'$ mal jeden Summanden, beide positiv.','$'+k+' · (−'+m+') = −'+k*m+'$.','$(−'+k+') · (−'+m+') = +'+k*m+'$.','$'+a+' · '+a+' = '+a+'^2$.'],
+    hints:[H('**Achte** besonders auf die Vorzeichen.'),H('Minus mal Minus ergibt Plus.')]});}
+function stepsKlammer(lv){var x=pick(['x','a']),k=ri(5,9),l=ri(1,k-1),m=ri(2,9),n=ri(2,9),K=ri(2,6),L=ri(2,6);
+  var T=lv<2?pick([
+   {start:co(k,x)+' − ('+co(l,x)+' − '+m+') + '+n,lines:[sm([co(k,x),co(-l,x),'−'+m,''+n]),pstr(P(sm([co(k,x),co(-l,x),'−'+m,''+n])))],bad:0,ok:'Minus vor der Klammer: Aus $−'+m+'$ hätte $+'+m+'$ werden müssen.',w:['$'+co(k,x)+'$ und $'+co(l,x)+'$ durften nicht zusammengefasst werden.','In der zweiten Zeile wurde falsch zusammengefasst.']},
+   {start:K+'('+co(L,x)+' − '+m+') + '+x,lines:[sm([co(K*L,x),'−'+m,x]),pstr(P(sm([co(K*L,x),'−'+m,x])))],bad:0,ok:'Auch $'+m+'$ hätte mit $'+K+'$ multipliziert werden müssen.',w:['$'+x+'$ hätte auch mit $'+K+'$ multipliziert werden müssen.','Die Zahlen hätten addiert werden müssen.']}])
+  :pick([
+   {start:co(K*L,x+'^2')+' − '+co(K,x),lines:[K+x+'('+co(L,x)+' − '+K+')'],bad:0,ok:'Beim Ausklammern bleibt vom zweiten Summanden nur $1$ übrig: $'+co(K,x)+' = '+K+x+' · 1$.',w:['Man hätte $'+K*L+'$ ausklammern müssen.','Ausklammern ist hier nicht erlaubt.']},
+   {start:'3('+x+' + '+m+') − ('+x+' − '+n+')',lines:['3'+x+' + '+3*m+' − ('+x+' − '+n+')','3'+x+' + '+3*m+' − '+x+' − '+n,pstr(P('3'+x+' + '+3*m+' − '+x+' − '+n))],bad:1,ok:'Minus vor der Klammer: Aus $−'+n+'$ hätte $+'+n+'$ werden müssen.',w:['In der ersten Zeile wurde falsch ausmultipliziert.','In der letzten Zeile wurde falsch zusammengefasst.']}]);
+  return stepsTask(T);}
+function reasonLike(){var a=pick(['a','x']),b=a==='a'?'b':'y';
+  return MC({q:'**Begründe**: Warum kann man $3'+a+' + '+b+'$ nicht weiter zusammenfassen?',opts:[
+   {t:'$3'+a+'$ und $'+b+'$ sind nicht gleichartig: Sie haben verschiedene Variablen.',ok:1},
+   {t:'Weil vor $'+b+'$ keine Zahl steht.',why:'Vor $'+b+'$ steht unsichtbar eine $1$. Das ist nicht der Grund.'},
+   {t:'Man kann es zusammenfassen: $3'+a+' + '+b+' = 3'+a+b+'$.',why:'Das wäre ein Produkt. $3'+a+' + '+b+'$ ist eine Summe aus verschiedenen Summanden.'}],
+   hints:[H('**Wann** darf man Summanden zusammenfassen?')]});}
+
+/* ===================== Raum 4: Binom-Turm ===================== */
+function sums(lv){var ab=vp(),a=ab[0],b=ab[1],x=v1(),k=ri(1,9),l=ri(1,9);
+  if(lv===0){var exp=sm([a+' · '+b,a+' · '+l,k+' · '+b,k+' · '+l]);
+    return TT('simplify',{term:'('+a+' + '+k+')('+b+' + '+l+')',steps:[[exp,'Jeder Summand mit jedem: 4 Produkte'],[pstr(P(exp)),'Ausrechnen und ordnen']],
+      traps:[[sm([a+b,''+k*l]),'Es fehlen zwei Produkte. **Jeder** Summand der ersten Klammer wird mit **jedem** der zweiten multipliziert: 4 Produkte.'],[sm([a+b,co(l,a),''+k*l]),'Ein Produkt fehlt: $'+k+' · '+b+'$.']],
+      hints:[H('**Wie viele** Produkte entstehen? Zähle die Summanden in beiden Klammern.'),H('Diese vier Produkte musst du bilden:',{vis:grid([a,''+k],[b,''+l])}),H('$'+a+b+' + □ + □ + '+k*l+'$')]});}
+  while(l===k)l=ri(1,9);
+  if(lv===1){var e2=sm([x+'^2',co(-l,x),co(k,x),'−'+k*l]);
+    return TT('simplify',{term:'('+x+' + '+k+')('+x+' − '+l+')',steps:[[e2,'Jeder Summand mit jedem'],[pstr(P(e2)),'Gleichartige zusammenfassen']],
+      traps:[[sm([x+'^2','−'+k*l]),'Es fehlen die Produkte $'+co(-l,x)+'$ und $'+co(k,x)+'$.'],[pstr(P(sm([x+'^2',co(l,x),co(k,x),'−'+k*l]))),'$'+x+' · (−'+l+') = '+co(-l,x)+'$: Achte auf das Vorzeichen.']],
+      hints:[H('**Multipliziere** jeden Summanden mit jedem. Achte auf das Minus in der zweiten Klammer.'),H('Diese Produkte musst du bilden. Gleiche Farbe heißt gleichartig.',{vis:grid([x,''+k],[x,'−'+l])}),H('$'+x+'^2 − '+l+x+' + '+k+x+' − '+k*l+'$')]});}
+  var K=ri(2,4),L=ri(2,4),e3=sm([co(K,a+'^2'),co(K*L,a+b),'−'+a+b,co(-L,b+'^2')]);
+  return TT('simplify',{term:'('+K+a+' − '+b+')('+a+' + '+L+b+')',steps:[[e3,'Jeder Summand mit jedem'],[pstr(P(e3)),'Zusammenfassen']],
+    traps:[[sm([co(K,a+'^2'),co(-L,b+'^2')]),'Es fehlen die gemischten Produkte.'],[pstr(P(sm([co(K,a+'^2'),co(K*L,a+b),a+b,co(-L,b+'^2')]))),'$(−'+b+') · '+a+' = −'+a+b+'$.']],
+    hints:[H('**Wie viele** Produkte entstehen?'),H('Diese Produkte musst du bilden:',{vis:grid([K+a,'−'+b],[a,L+b])}),H('Die beiden Produkte mit $'+a+b+'$ sind gleichartig.')]});}
+function whichFormula(){var x=v1(),k=ri(2,9);
+  var c=pick([['('+x+' + '+k+')^2',0],['('+x+' − '+k+')^2',1],['('+x+' + '+k+')('+x+' − '+k+')',2]]);
+  var N=['Plusformel: $(a + b)^2$','Minusformel: $(a − b)^2$','Plusminusformel: $(a + b)(a − b)$'];
+  return MC({q:'**Welche** binomische Formel passt zu $'+c[0]+'$?',opts:[0,1,2].map(function(i){return {t:N[i],ok:i===c[1],why:i===0?'Hier müsste eine Summe quadriert werden.':i===1?'Hier müsste eine Differenz quadriert werden.':'Hier müssten eine Summe und eine Differenz multipliziert werden.'};}),
+    hints:[H('**Steht** ein Quadrat da oder ein Produkt aus zwei Klammern? Plus oder Minus?')]});}
+function binom(lv){var x=v1(),k=ri(1,9),ab=vp(),a=ab[0],b=ab[1],K=ri(2,5),L=ri(2,5);
+  if(lv===0){var f=ri(0,2);
+    if(f===0){var e=sm([x+'^2','2 · '+x+' · '+k,k+'^2']);return TT('simplify',{term:'('+x+' + '+k+')^2',steps:[[e,'Plusformel mit $a = '+x+'$, $b = '+k+'$'],[pstr(P(e)),'Ausrechnen']],
+      traps:[[sm([x+'^2',''+k*k]),'Das **gemischte Glied** $2 · '+x+' · '+k+'$ fehlt. $(a + b)^2$ ist nicht $a^2 + b^2$: Im Quadrat fehlen die zwei Rechtecke.'],[sm([x+'^2',co(k,x),''+k*k]),'Das gemischte Glied ist $2 · '+x+' · '+k+'$: Das Rechteck kommt **zweimal** vor.'],[sm([x+'^2',co(2*k,x),''+2*k]),'$'+k+'^2 = '+k*k+'$, nicht $'+2*k+'$.']],
+      hints:[H('**Welche** Formel passt? Eine Summe wird quadriert.'),H('Plusformel: $(a + b)^2 = a^2 + 2ab + b^2$. Hier ist $a = '+x+'$ und $b = '+k+'$.',{vis:grid([x,''+k],[x,''+k])}),H('$'+x+'^2 + 2 · '+x+' · '+k+' + '+k+'^2$')]});}
+    if(f===1){var K2=ri(2,9),e1=sm([x+'^2','−2 · '+x+' · '+K2,K2+'^2']);return TT('simplify',{term:'('+x+' − '+K2+')^2',steps:[[e1,'Minusformel'],[pstr(P(e1)),'Ausrechnen']],
+      traps:[[sm([x+'^2','−'+K2*K2]),'Das gemischte Glied fehlt, und $(−'+K2+')^2$ ist **positiv**.'],[sm([x+'^2',co(-2*K2,x),'−'+K2*K2]),'Der letzte Summand ist $+'+K2*K2+'$, denn $(−'+K2+')^2 = +'+K2*K2+'$.'],[sm([x+'^2',''+K2*K2]),'Das gemischte Glied $−2 · '+x+' · '+K2+'$ fehlt.']],
+      hints:[H('**Welche** Formel passt? Eine Differenz wird quadriert.'),H('Minusformel: $(a − b)^2 = a^2 − 2ab + b^2$ mit $a = '+x+'$, $b = '+K2+'$.',{vis:grid([x,'−'+K2],[x,'−'+K2])}),H('$'+x+'^2 − 2 · '+x+' · '+K2+' + '+K2+'^2$')]});}
+    var K3=ri(2,9);return TT('simplify',{term:'('+x+' + '+K3+')('+x+' − '+K3+')',steps:[[sm([x+'^2','−'+K3+'^2']),'Plusminusformel'],[sm([x+'^2','−'+K3*K3]),'Ausrechnen']],
+      traps:[[sm([x+'^2',''+K3*K3]),'Hinten steht ein **Minus**: $'+K3+' · (−'+K3+') = −'+K3*K3+'$.'],[sm([x+'^2',co(-2*K3,x),'−'+K3*K3]),'Die gemischten Glieder heben sich weg: $−'+K3+x+' + '+K3+x+' = 0$.']],
+      hints:[H('**Welche** Formel passt? Summe mal Differenz.'),H('Plusminusformel: $(a + b)(a − b) = a^2 − b^2$.',{vis:grid([x,''+K3],[x,'−'+K3])}),H('$'+x+'^2 − '+K3+'^2$')]});}
+  if(lv===1){if(Math.random()<0.5){var e4=sm(['('+K+a+')^2','2 · '+K+a+' · '+b,b+'^2']);
+    return TT('simplify',{term:'('+K+a+' + '+b+')^2',steps:[[e4,'Plusformel mit $a = '+K+a+'$'],[pstr(P(e4)),'Ausrechnen']],
+      traps:[[sm([co(K,a+'^2'),co(2*K,a+b),b+'^2']),'Auch die Zahl wird quadriert: $('+K+a+')^2 = '+K*K+a+'^2$.'],[sm([co(K*K,a+'^2'),co(2,a+b),b+'^2']),'Das gemischte Glied ist $2 · '+K+a+' · '+b+'$.'],[sm([co(K*K,a+'^2'),b+'^2']),'Das gemischte Glied fehlt.']],
+      hints:[H('**Was** ist hier $a$, was ist $b$ in der 1. binomischen Formel?',{m:'([1:'+K+a+'] + [2:'+b+'])^2'}),H('$a = '+K+a+'$ und $b = '+b+'$. Achtung: $('+K+a+')^2 = '+K+'^2'+a+'^2$.'),H('$('+K+a+')^2 + 2 · '+K+a+' · '+b+' + '+b+'^2$')]});}
+    var e5=sm(['('+K+a+')^2','−2 · '+K+a+' · '+L+b,'('+L+b+')^2']);
+    return TT('simplify',{term:'('+K+a+' − '+L+b+')^2',steps:[[e5,'Minusformel'],[pstr(P(e5)),'Ausrechnen']],
+      traps:[[sm([co(K*K,a+'^2'),co(-L*L,b+'^2')]),'Das gemischte Glied fehlt, und $('+L+b+')^2$ ist positiv.'],[sm([co(K*K,a+'^2'),co(-2*K*L,a+b),co(-L*L,b+'^2')]),'Der letzte Summand ist $+('+L+b+')^2$.'],[sm([co(K,a+'^2'),co(-2*K*L,a+b),co(L,b+'^2')]),'Auch die Zahlen werden quadriert.']],
+      hints:[H('**Was** ist hier $a$, was ist $b$?',{m:'([1:'+K+a+'] − [2:'+L+b+'])^2'}),H('Minusformel mit $a = '+K+a+'$ und $b = '+L+b+'$.'),H('$('+K+a+')^2 − 2 · '+K+a+' · '+L+b+' + ('+L+b+')^2$')]});}
+  var X=a,Y=b;if(Math.random()<0.5){var e7=sm(['('+K+X+Y+')^2','2 · '+K+X+Y+' · '+L+X,'('+L+X+')^2']);
+    return TT('simplify',{term:'('+K+X+Y+' + '+L+X+')^2',steps:[[e7,'Plusformel mit $a = '+K+X+Y+'$, $b = '+L+X+'$'],[pstr(P(e7)),'Ausrechnen']],
+      traps:[[sm([co(K*K,X+'^2'+Y+'^2'),co(L*L,X+'^2')]),'Das ist der typische Fehler $(a + b)^2 = a^2 + b^2$: Das gemischte Glied $2 · '+K+X+Y+' · '+L+X+'$ fehlt.'],[sm([co(K*K,X+'^2'+Y+'^2'),co(K*L,X+'^2'+Y),co(L*L,X+'^2')]),'Das gemischte Glied ist $2 · '+K+X+Y+' · '+L+X+'$.']],
+      hints:[H('**Erkenne** die Struktur: Eine Summe aus zwei Summanden wird quadriert.',{m:'([1:'+K+X+Y+'] + [2:'+L+X+'])^2'}),H('Plusformel mit $a = '+K+X+Y+'$ und $b = '+L+X+'$.'),H('$('+K+X+Y+')^2 + 2 · '+K+X+Y+' · '+L+X+' + ('+L+X+')^2$')]});}
+  var exp=x+'^2 + '+2*k+x+' + '+k*k+' − ('+x+'^2 − '+2*k+x+' + '+k*k+')';
+  return TT('simplify',{term:'('+x+' + '+k+')^2 − ('+x+' − '+k+')^2',steps:[[exp,'Beide binomischen Formeln; zweites Ergebnis in Klammern, weil davor ein Minus steht'],[sm([x+'^2',co(2*k,x),''+k*k,'−'+x+'^2',co(2*k,x),'−'+k*k]),'Minusklammer auflösen'],[co(4*k,x),'Zusammenfassen']],
+    traps:[[sm([co(2,x+'^2'),''+2*k*k]),'Vor der zweiten Klammer steht ein **Minus**. Es gilt für das **ganze** Ergebnis der binomischen Formel.'],[''+2*k*k,'Beim Minus vor der Klammer dreht sich **jedes** Vorzeichen um, auch das von $'+k*k+'$.']],
+    hints:[H('**Erkenne** die Struktur: Quadrat minus Quadrat. Das Minus gilt für das ganze zweite Quadrat.',{m:'[1:('+x+' + '+k+')^2] [3:−] [2:('+x+' − '+k+')^2]'}),H('Rechne beide Quadrate einzeln. Setze das zweite Ergebnis in Klammern.'),H('Zwischenschritt:',{m:exp})]});}
+function binomGap(lv){var x=pick(['x','a']),k=ri(2,9),K=ri(2,4);
+  if(lv===0)return GAP({q:'**Ergänze** beide Lücken.',tpl:'('+x+' + '+k+')^2 = '+x+'^2 + □'+x+' + □',gaps:[{ans:''+2*k,why:'Das gemischte Glied ist $2 · '+x+' · '+k+'$.'},{ans:''+k*k,why:'$'+k+'^2 = □$'}],vars:[x],
+    hints:[H('**Welche** binomische Formel passt?'),H('$(a + b)^2 = a^2 + 2ab + b^2$ mit $a = '+x+'$, $b = '+k+'$.'),H('$2 · '+x+' · '+k+' = □'+x+'$ und $'+k+'^2 = □$')]});
+  return GAP({q:'**Ergänze** beide Lücken.',tpl:'(□ − '+k+')^2 = '+K*K+x+'^2 − □ + '+k*k,gaps:[{ans:K+x,why:'Welcher Term zum Quadrat ergibt $'+K*K+x+'^2$?'},{ans:co(2*K*k,x),why:'Das gemischte Glied ist $2 · '+K+x+' · '+k+'$.'}],vars:[x],
+    hints:[H('**Rückwärts** denken: Was ergibt quadriert $'+K*K+x+'^2$?'),H('Minusformel: $(a − b)^2 = a^2 − 2ab + b^2$.'),H('$a = □$; das gemischte Glied ist $2 · a · '+k+'$.')]});}
+function binomMatch(){var x=pick(['x','a']),k=ri(2,6);
+  return MATCH({q:'**Ordne** jedem Produkt das Ergebnis **zu**.',L:[{m:'('+x+' + '+k+')^2'},{m:'('+x+' − '+k+')^2'},{m:'('+x+' + '+k+')('+x+' − '+k+')'}],R:[{m:x+'^2 + '+2*k+x+' + '+k*k},{m:x+'^2 − '+2*k+x+' + '+k*k},{m:x+'^2 − '+k*k}],key:[0,1,2],
+    why:['Plusformel: gemischtes Glied mit Plus.','Minusformel: gemischtes Glied mit Minus, $+'+k*k+'$ am Ende.','Plusminusformel: Die gemischten Glieder heben sich weg.'],
+    hints:[H('**Ordne** zuerst jedem Produkt die passende binomische Formel zu.')]});}
+function stepsBinom(lv){var x=pick(['x','a']),k=ri(2,7),K=ri(2,4);
+  var T=lv<2?pick([
+   {start:'('+x+' + '+k+')^2 − '+x+'^2',lines:[x+'^2 + '+k*k+' − '+x+'^2',''+k*k],bad:0,ok:'Das gemischte Glied $2 · '+x+' · '+k+'$ fehlt.',w:['$'+x+'^2 − '+x+'^2$ ergibt nicht $0$.','In der zweiten Zeile wurde falsch zusammengefasst.']},
+   {start:'('+x+' − '+k+')^2',lines:[x+'^2 − '+2*k+x+' − '+k*k],bad:0,ok:'$(−'+k+')^2$ ist positiv: Am Ende muss $+'+k*k+'$ stehen.',w:['Das gemischte Glied müsste $−'+k+x+'$ heißen.','$'+x+'^2$ müsste $2'+x+'$ heißen.']}])
+   :pick([
+   {start:'('+K+x+' + '+k+')^2',lines:[K+x+'^2 + '+2*K*k+x+' + '+k*k],bad:0,ok:'Auch $'+K+'$ wird quadriert: $('+K+x+')^2 = '+K*K+x+'^2$.',w:['Das gemischte Glied ist falsch.','$'+k+'^2$ ist falsch berechnet.']},
+   {start:'('+x+' + '+k+')('+x+' − '+k+') − '+x+'^2',lines:[x+'^2 + '+k*k+' − '+x+'^2',''+k*k],bad:0,ok:'Plusminusformel: Es heißt $'+x+'^2 − '+k*k+'$.',w:['Hier hätte die Plusformel benutzt werden müssen.','$'+x+'^2 − '+x+'^2$ ist nicht $0$.']}]);
+  return stepsTask(T);}
+function reasonSquare(){return MC({q:'**Begründe** am Quadrat: Warum steht in $(a + b)^2 = a^2 + 2ab + b^2$ das Glied $2ab$?',vis:{type:'square'},opts:[
+  {t:'Im Quadrat mit der Seite $a + b$ gibt es **zwei** Rechtecke mit dem Flächeninhalt $ab$.',ok:1},
+  {t:'Weil man $a$ und $b$ verdoppeln muss.',why:'Es wird nichts verdoppelt. Schau ins Bild: Das Rechteck $ab$ kommt zweimal vor.'},
+  {t:'Weil $2$ der Exponent ist.',why:'Der Exponent sagt nur, dass die Summe quadriert wird. Die $2$ in $2ab$ zählt die zwei Rechtecke.'}],
+  hints:[H('**Zähle** im Bild die Rechtecke mit den Seiten $a$ und $b$.')]});}
+function reason3(){return MC({q:'**Begründe**: Warum gibt es bei $(a + b)(a − b)$ kein gemischtes Glied?',opts:[
+  {t:'Die Produkte $−ab$ und $+ab$ heben sich gegenseitig auf.',ok:1},
+  {t:'Weil keine Klammer quadriert wird.',why:'Auch beim Multiplizieren zweier Klammern können gemischte Glieder entstehen. Hier heben sie sich weg.'},
+  {t:'Weil $a$ und $b$ verschieden sind.',why:'Multipliziere aus: $a^2 − ab + ab − b^2$. Was passiert mit $−ab + ab$?'}],
+  hints:[H('**Multipliziere** $(a + b)(a − b)$ Schritt für Schritt aus.',{vis:grid(['a','b'],['a','−b'])})]});}
+
+/* ===================== Raum 5: Kommandozentrale ===================== */
+function mixed(lv){var x=v1(),k=ri(2,6),l=ri(1,9),m=ri(1,9),exp;
+  if(lv===0){exp=sm([co(k,x),''+k*l,'−'+x,''+m]);
+    return TT('simplify',{term:k+'('+x+' + '+l+') − ('+x+' − '+m+')',steps:[[exp,'Ausmultiplizieren und Minusklammer auflösen'],[pstr(P(exp)),'Zusammenfassen']],
+      traps:[[pstr(P(sm([co(k,x),''+k*l,'−'+x,'−'+m]))),'Minus vor der Klammer: Aus $−'+m+'$ wird $+'+m+'$.'],[pstr(P(sm([co(k,x),''+l,'−'+x,''+m]))),'Auch $'+l+'$ wird mit $'+k+'$ multipliziert.']],
+      hints:[H('**Markiere** die Teile: ein Produkt und eine Minusklammer.',{m:'[1:'+k+'('+x+' + '+l+')] [3:− ('+x+' − '+m+')]'}),H('Erst beide Klammern auflösen, dann zusammenfassen.'),H('Ohne Klammern:',{m:colorLike(exp)})]});}
+  if(lv===1){var K=ri(1,9),L=ri(1,6);while(K===2*L)K=ri(1,9);exp=x+'^2 + '+co(K,x)+' − ('+x+'^2 + '+2*L+x+' + '+L*L+')';
+    return TT('simplify',{term:x+'('+x+' + '+K+') − ('+x+' + '+L+')^2',steps:[[exp,'Ausmultiplizieren; binomische Formel in Klammern'],[sm([x+'^2',co(K,x),'−'+x+'^2',co(-2*L,x),'−'+L*L]),'Minusklammer auflösen'],[pstr(P(exp)),'Zusammenfassen']],
+      traps:[[pstr(P(sm([x+'^2',co(K,x),'−'+x+'^2',co(2*L,x),''+L*L]))),'Vor $('+x+' + '+L+')^2$ steht ein **Minus**. Es gilt für das **ganze** Ergebnis der binomischen Formel.'],[pstr(P(sm([x+'^2',co(K,x),'−'+x+'^2','−'+L*L]))),'Das gemischte Glied der binomischen Formel fehlt.']],
+      hints:[H('**Erkenne** die Struktur: Produkt minus Quadrat.',{m:'[1:'+x+'('+x+' + '+K+')] [3:−] [2:('+x+' + '+L+')^2]'}),H('Rechne beide Teile einzeln. Setze das Ergebnis des Quadrats in Klammern.'),H('Zwischenschritt:',{m:exp})]});}
+  var a=x,K2=ri(2,4),L2=ri(1,5),M2=ri(1,4);exp=K2*K2+a+'^2 − '+2*K2+a+' + 1 − ('+a+'^2 − '+L2*L2+') − ('+M2+a+'^2 − '+2*M2+a+')';
+  return TT('simplify',{term:'('+K2+a+' − 1)^2 − ('+a+' + '+L2+')('+a+' − '+L2+') − '+M2+a+'('+a+' − 2)',steps:[[exp,'Binomische Formeln und Ausmultiplizieren; Ergebnisse nach einem Minus in Klammern'],[sm([co(K2*K2,a+'^2'),co(-2*K2,a),'1','−'+a+'^2',''+L2*L2,co(-M2,a+'^2'),co(2*M2,a)]),'Minusklammern auflösen'],[pstr(P(exp)),'Zusammenfassen']],
+    traps:[[pstr(P(sm([co(K2*K2,a+'^2'),co(-2*K2,a),'1','−'+a+'^2','−'+L2*L2,co(-M2,a+'^2'),co(2*M2,a)]))),'Minus vor $('+a+' + '+L2+')('+a+' − '+L2+')$: Aus $−'+L2*L2+'$ wird $+'+L2*L2+'$.']],
+    hints:[H('**Markiere** die drei Teile und die Rechenzeichen dazwischen.',{m:'[1:('+K2+a+' − 1)^2] [3:−] [2:('+a+' + '+L2+')('+a+' − '+L2+')] [3:−] [4:'+M2+a+'('+a+' − 2)]'}),H('Rechne jeden Teil einzeln und setze ihn in Klammern.'),H('Zwischenschritt:',{m:exp})]});}
+function stepsMixed(lv){var x=pick(['x','a']),k=ri(2,6),l=ri(2,9),m=ri(2,9);while(l===k)l=ri(2,9);
+  var T=lv===0?pick([
+   {start:'2('+x+' + '+l+') − ('+x+' − '+m+')',lines:['2'+x+' + '+2*l+' − '+x+' − '+m,pstr(P('2'+x+' + '+2*l+' − '+x+' − '+m))],bad:0,ok:'Minus vor der Klammer: Aus $−'+m+'$ hätte $+'+m+'$ werden müssen.',w:['$2'+x+'$ und $−'+x+'$ durften nicht zusammengefasst werden.','$'+l+'$ hätte nicht mit $2$ multipliziert werden dürfen.']},
+   {start:k+x+' · '+x+' + '+l+x+'^2',lines:[k+x+' + '+l+x+'^2'],bad:0,ok:'$'+x+' · '+x+' = '+x+'^2$, nicht $'+x+'$.',w:['Die Zahlen hätten addiert werden müssen.','$'+l+x+'^2$ hätte $'+l+'2'+x+'$ heißen müssen.']}])
+   :pick([
+   {start:x+'('+x+' + '+k+') − ('+x+' + 1)^2',lines:[x+'^2 + '+k+x+' − '+x+'^2 + 2'+x+' + 1',pstr(P(x+'^2 + '+k+x+' − '+x+'^2 + 2'+x+' + 1'))],bad:0,ok:'Das Minus gilt für das ganze Quadrat: $−('+x+'^2 + 2'+x+' + 1) = −'+x+'^2 − 2'+x+' − 1$.',w:['$'+x+'('+x+' + '+k+')$ wurde falsch ausmultipliziert.','In der letzten Zeile wurde falsch zusammengefasst.']},
+   {start:'('+x+' + '+k+')('+x+' − '+l+') − '+x+'^2',lines:[x+'^2 − '+k*l+' − '+x+'^2','−'+k*l],bad:0,ok:'Es fehlen die gemischten Produkte $−'+l+x+'$ und $+'+k+x+'$.',w:['$'+x+'^2 − '+x+'^2$ ist nicht $0$.','Das ist die Plusminusformel, also richtig.']}]);
+  return stepsTask(T);}
+function sachTask(lv){var k=ri(1,5),f=ri(0,2);
+  if(lv===0){if(f<2)return SACH({ctx:'Für ein Schulfest wird ein rechteckiges Banner geplant. Es ist $a$ lang und $b$ breit. Für die Turnhalle sollen **beide** Seiten **verdoppelt** werden.',ask:'**Gib** einen Term für den neuen Flächeninhalt **an** und **vereinfache** ihn.',term:'2a · 2b',vars:['a','b'],vis:{type:'rect',w:'a',h:'b',w2:'2a',h2:'2b'},
+    steps:[['2a · 2b','Neue Länge mal neue Breite'],['4ab','Zahlen multiplizieren']],traps:[['2ab','Beide Seiten werden verdoppelt: $2 · 2 = 4$.']],
+    hints0:[H('**Welche** Seitenlängen hat das neue Banner?'),H('Flächeninhalt = Länge mal Breite: $2a · 2b$.'),H('$2 · 2 = □$')],
+    follow:{q:'**Wie ändert sich** der Flächeninhalt?',opts:[{t:'Er wird 4-mal so groß.',ok:1},{t:'Er wird doppelt so groß.',why:'Beide Seiten werden verdoppelt: $2 · 2 = 4$. Im Bild passt das alte Banner viermal hinein.'},{t:'Er wird um 4 größer.',why:'$4ab = 4 · ab$ ist das Vierfache von $ab$, nicht $ab + 4$.'}]},
+    hints1:[H('**Vergleiche** $4ab$ mit dem alten Flächeninhalt $ab$.')]});
+    return SACH({ctx:'Ein Handy-Spiel zeigt ein quadratisches Spielfeld mit der Seitenlänge $a$. Im nächsten Level wird die Seitenlänge **verdreifacht**.',ask:'**Gib** einen Term für den neuen Flächeninhalt **an** und **vereinfache** ihn.',term:'(3a)^2',vars:['a'],vis:{type:'rect',w:'a',h:'a',w2:'3a',h2:'3a'},
+    steps:[['3a · 3a','Quadrat mit der Seite $3a$'],['9a^2','Ausrechnen']],traps:[['3a^2','Auch die $3$ wird quadriert: $(3a)^2 = 9a^2$.']],
+    hints0:[H('**Welche** Seitenlänge hat das neue Spielfeld?'),H('Quadrat: Seite mal Seite.'),H('$3a · 3a = □a^2$')],
+    follow:{q:'**Wie ändert sich** der Flächeninhalt?',opts:[{t:'Er wird 9-mal so groß.',ok:1},{t:'Er wird 3-mal so groß.',why:'Beide Seiten werden verdreifacht: $3 · 3 = 9$.'},{t:'Er wird 6-mal so groß.',why:'$3a · 3a = 9a^2$, nicht $6a^2$.'}]},
+    hints1:[H('**Vergleiche** $9a^2$ mit dem alten Flächeninhalt $a^2$.')]});}
+  if(lv===1){if(f===0)return gardenSach();if(f===9)return SACH({ctx:'Ein quadratisches Hochbeet im Schulgarten hat die Seitenlänge $a$ (in dm). Jede Seite wird um '+k+' dm verlängert.',ask:'**Gib** einen Term für den neuen Flächeninhalt **an** und **vereinfache** ihn.',term:'(a + '+k+')^2',vars:['a'],vis:{type:'rect',w:'a',h:'a',w2:'a + '+k,h2:'a + '+k},
+    steps:[['a^2 + 2 · a · '+k+' + '+k+'^2','Plusformel'],[pstr(P('(a + '+k+')^2')),'Ausrechnen']],traps:[['a^2 + '+k*k,'Das gemischte Glied fehlt. Im Bild sind das die beiden Streifen am Rand.']],
+    hints0:[H('**Welche** Seitenlänge hat das neue Beet?'),H('Neuer Flächeninhalt: $(a + '+k+')^2$. Welche Formel passt?'),H('$a^2 + 2 · a · '+k+' + '+k+'^2$')],
+    follow:{q:'**Um wie viel** ist der Flächeninhalt gewachsen?',opts:[{m:sm([co(2*k,'a'),''+k*k]),ok:1},{m:''+k*k,why:'Dazu kommen auch die beiden Randstreifen mit je $'+k+'a$.'},{m:co(2*k,'a'),why:'Auch das kleine Eckquadrat mit $'+k*k+'$ dm² kommt dazu.'}]},
+    hints1:[H('**Ziehe** vom neuen Flächeninhalt den alten Flächeninhalt $a^2$ ab.')]});
+   if(f===1)return SACH({ctx:'Ein rechteckiges Poster ist $a$ cm lang und $b$ cm breit. Es bekommt ringsum einen Rahmen, sodass beide Seiten um '+k+' cm länger werden.',ask:'**Gib** einen Term für den Flächeninhalt mit Rahmen **an** und **vereinfache** ihn.',term:'(a + '+k+')(b + '+k+')',vars:['a','b'],vis:{type:'rect',w:'a',h:'b',w2:'a + '+k,h2:'b + '+k},
+    steps:[['ab + '+k+'a + '+k+'b + '+k*k,'Jeder Summand mit jedem'],[pstr(P('(a + '+k+')(b + '+k+')')),'Ordnen']],traps:[['ab + '+k*k,'Es fehlen die Randstreifen $'+k+'a$ und $'+k+'b$.']],
+    hints0:[H('**Welche** Seiten hat das Poster mit Rahmen?'),H('Multipliziere die beiden Summen.',{vis:grid(['a',''+k],['b',''+k])}),H('$ab + □ + □ + '+k*k+'$')],
+    follow:{q:'**Um wie viel** ist der Flächeninhalt gewachsen?',opts:[{m:sm([co(k,'a'),co(k,'b'),''+k*k]),ok:1},{m:''+k*k,why:'Dazu kommen auch die Streifen $'+k+'a$ und $'+k+'b$.'},{m:sm([co(2*k,'a'),''+k*k]),why:'Die Streifen sind $'+k+'a$ und $'+k+'b$, nicht zweimal $'+k+'a$.'}]},
+    hints1:[H('**Ziehe** den alten Flächeninhalt $ab$ ab.')]});
+   return SACH({ctx:'Eine Kiste hat eine quadratische Grundfläche mit der Seitenlänge $a$ und die Höhe $h$. Für die Klassenfahrt werden die Grundseiten **verdoppelt** und die Höhe **halbiert**.',ask:'**Gib** einen Term für das neue Volumen **an** und **vereinfache** ihn.',term:'2a · 2a · 0,5h',vars:['a','h'],
+    steps:[['2a · 2a · 0,5h','Länge · Breite · Höhe'],['2a^2h','$2 · 2 · 0,5 = 2$']],traps:[['4a^2h','Die Höhe wird halbiert: Auch der Faktor $0,5$ gehört dazu.'],['a^2h','$2 · 2 · 0,5 = 2$, nicht $1$.']],
+    hints0:[H('**Welche** Maße hat die neue Kiste?'),H('Volumen = Länge · Breite · Höhe.'),H('$2 · 2 · 0,5 = □$')],
+    follow:{q:'**Wie ändert sich** das Volumen? (Vorher: $V = a^2h$)',opts:[{t:'Es verdoppelt sich.',ok:1},{t:'Es bleibt gleich.',why:'$2 · 2 · 0,5 = 2$, nicht $1$.'},{t:'Es vervierfacht sich.',why:'Die halbe Höhe nimmt einen Faktor wieder weg: $4 · 0,5 = 2$.'}]},
+    hints1:[H('**Vergleiche** $2a^2h$ mit $a^2h$.')]});}
+  if(f===0)return SACH({ctx:'Ein quadratisches Fußballfeld für die Pause hat die Seitenlänge $a$. Der Hausmeister bietet ein rechteckiges Feld an, das '+k+' m länger, aber auch '+k+' m schmaler ist.',ask:'**Gib** einen Term für den Flächeninhalt des neuen Feldes **an** und **vereinfache** ihn.',term:'(a + '+k+')(a − '+k+')',vars:['a'],vis:{type:'rect',w:'a',h:'a',w2:'a + '+k,h2:'a − '+k},
+    steps:[['a^2 − '+k+'^2','Plusminusformel'],['a^2 − '+k*k,'Ausrechnen']],traps:[['a^2','Die Änderungen heben sich nicht auf: $'+k+' · (−'+k+') = −'+k*k+'$.']],
+    hints0:[H('**Welche** Seiten hat das neue Feld?'),H('Welche binomische Formel passt zu $(a + '+k+')(a − '+k+')$?'),H('$a^2 − '+k+'^2$')],
+    follow:{q:'**Lohnt** sich der Tausch? **Begründe**.',opts:[{t:'Nein. Das neue Feld ist um '+k*k+' m² kleiner.',ok:1},{t:'Es ist egal, weil man '+k+' m dazu und '+k+' m wegnimmt.',why:'$(a + '+k+')(a − '+k+') = a^2 − '+k*k+'$. Das ist weniger als $a^2$.'},{t:'Ja, das neue Feld ist größer.',why:'$a^2 − '+k*k+'$ ist kleiner als $a^2$.'}]},
+    hints1:[H('**Vergleiche** $a^2 − '+k*k+'$ mit $a^2$.')]});
+  if(f===1)return SACH({ctx:'Um ein rechteckiges Beet mit den Seiten $a$ und $b$ wird ein Kiesweg der Breite $x$ angelegt.',ask:'**Gib** einen Term für die Fläche des Weges **an**: großes Rechteck **minus** Beet. **Vereinfache** ihn.',term:'(a + 2x)(b + 2x) − ab',vars:['a','b','x'],vis:{type:'rect',w:'a',h:'b',w2:'a + 2x',h2:'b + 2x'},
+    steps:[['ab + 2ax + 2bx + 4x^2 − ab','Summen multiplizieren'],['2ax + 2bx + 4x^2','Zusammenfassen']],traps:[['2ax + 2bx','Die vier Eckquadrate mit je $x^2$ fehlen.']],
+    hints0:[H('**Welche** Seiten hat das große Rechteck mit Weg?'),H('$(a + 2x)(b + 2x)$ ausmultiplizieren und $ab$ abziehen.',{vis:grid(['a','2x'],['b','2x'])}),H('$ab + 2ax + 2bx + 4x^2 − ab$')],
+    follow:{q:'Der Weg wird **doppelt so breit**. **Braucht** man dann doppelt so viel Kies?',opts:[{t:'Nein, mehr als doppelt so viel: Aus $4x^2$ wird $16x^2$.',ok:1},{t:'Ja, genau doppelt so viel.',why:'Setze $2x$ ein: $4ax + 4bx + 16x^2$. Die Ecken wachsen auf das Vierfache.'},{t:'Nein, weniger als doppelt so viel.',why:'Die Ecken $4x^2$ wachsen auf $16x^2$. Das ist mehr.'}]},
+    hints1:[H('**Ersetze** $x$ durch $2x$ und vergleiche die Summanden.')]});
+  return SACH({ctx:'Im Matheclub behauptet Jonas: „Die Summe von drei aufeinanderfolgenden Zahlen ist immer durch 3 teilbar.“ Die kleinste Zahl heißt $n$.',ask:'**Gib** einen Term für die Summe **an** und **vereinfache** ihn.',term:'n + (n + 1) + (n + 2)',vars:['n'],
+    steps:[['n + n + 1 + n + 2','Plusklammern weglassen'],['3n + 3','Zusammenfassen']],
+    hints0:[H('**Wie** heißen die nächsten beiden Zahlen nach $n$?'),H('Die Zahlen sind $n$, $n + 1$ und $n + 2$.'),H('$n + (n + 1) + (n + 2) = □n + □$')],
+    follow:{q:'**Begründe**: Warum ist die Summe immer durch 3 teilbar?',opts:[{t:'$3n + 3 = 3(n + 1)$ ist ein Vielfaches von 3.',ok:1},{t:'Weil $n$ immer durch 3 teilbar ist.',why:'$n$ kann jede Zahl sein. Klammere aus: $3n + 3 = 3(n + 1)$.'},{t:'Weil es bei $1 + 2 + 3 = 6$ stimmt.',why:'Ein Beispiel beweist nichts. Der Term zeigt es für alle $n$: $3(n + 1)$.'}]},
+    hints1:[H('**Klammere** aus $3n + 3$ den Faktor 3 aus.')]});}
+function meaningMC(){return MC({q:'Ein Rechteck hat den Flächeninhalt $ab$. Nach einer Änderung beträgt er $4ab$. **Was** bedeutet das?',opts:[
+  {t:'Der neue Flächeninhalt ist **viermal** so groß wie der alte.',ok:1},
+  {t:'Der Flächeninhalt ist um 4 gewachsen.',why:'$4ab = 4 · ab$: ein Produkt, keine Summe $ab + 4$.'},
+  {t:'Die Seiten sind jeweils viermal so lang.',why:'Dann wäre der Flächeninhalt $4a · 4b = 16ab$.'}],hints:[H('$4ab = 4 · (ab)$. **Vergleiche** mit $ab$.')]});}
+function matchMeaning(){return MATCH({q:'**Ordne** jeder Situation den passenden Term für den neuen Flächeninhalt **zu**. Das alte Rechteck hat die Seiten $a$ und $b$.',
+  L:[{t:'Beide Seiten verdoppelt'},{t:'Nur die Länge verdoppelt'},{t:'Beide Seiten um 2 verlängert'},{t:'Länge verdoppelt, Breite halbiert'}],R:[{m:'4ab'},{m:'2ab'},{m:'ab + 2a + 2b + 4'},{m:'ab'}],key:[0,1,2,3],
+  why:['$2a · 2b = 4ab$','$2a · b = 2ab$','$(a + 2)(b + 2) = ab + 2a + 2b + 4$','$2a · 0,5b = ab$'],
+  hints:[H('**Stelle** für jede Situation zuerst die neuen Seiten auf und multipliziere sie.')]});}
+
+/* ---------- Fehler finden (Schrittfolge mit einem Fehler) ---------- */
+function stepsTask(T){
+  return STEPS({q:'**Finde** den Fehler. **Tippe** die erste falsche Zeile an.',start:T.start,lines:T.lines,bad:T.bad,
+    errOpts:[{t:T.ok,ok:1}].concat(T.w.map(function(w){return {t:w,why:'Das ist nicht der Fehler in dieser Zeile. Vergleiche die Zeile genau mit der Zeile davor.'};})),
+    steps:[[pstr(P(T.start)),'Richtig vereinfacht']],
+    hints0:[H('**Gehe** Zeile für Zeile vor: Welche Regel wurde benutzt? Wurde sie richtig angewendet?'),H('Achte besonders auf Vorzeichen, gemischte Glieder und Exponenten.')],
+    hints1:[H('**Vergleiche** die markierte Zeile mit der Zeile davor. Was hätte dort stehen müssen?')],
+    hints2:[H('**Schreibe** die falsche Zeile richtig. Du darfst auch gleich weiter vereinfachen.'),H('Richtig vereinfacht ergibt sich ein Term, der zu $'+T.start+'$ äquivalent ist.')]});
+}
+
+/* ---------- Rundenpläne: 5 verschiedene Formate pro Stufe ---------- */
+var PLAN={
+ 1:[[function(){return counter(0);},lawID,match1,function(){return statement(0);},kioskCounter],
+    [function(){return counter(1);},function(){return gap1(1);},select1,function(){return find1(1);},reasonEq],
+    [function(){return find1(2);},function(){return counter(2);},stepsLaw]],
+ 2:[[powMC,function(){return powSimple(0);},powMatch,function(){return powGap(0);},function(){return powSimple(1);}],
+    [function(){return powSq(1);},powSign,stepsPow,function(){return powForm(1);},function(){return powSq(1);}],
+    [function(){return powGap(2);},powReason,powCube]],
+ 3:[[function(){return selLike(0);},kioskSach,minusMC,function(){return expandGap(0);},function(){return expand(0);}],
+    [function(){return likeTerms(0);},minusTerm,function(){return expand(1);},function(){return factor(1);},function(){return stepsKlammer(1);}],
+    [function(){return expand(2);},function(){return factor(2);},reasonLike]],
+ 4:[[function(){return sums(0);},whichFormula,function(){return binom(0);},gardenSach,binomMatch],
+    [function(){return binomGap(0);},function(){return binom(1);},function(){return stepsBinom(1);},reasonSquare,function(){return sums(1);}],
+    [function(){return binom(2);},function(){return stepsBinom(2);},reason3]],
+ 5:[[function(){return sachTask(0);},function(){return mixed(0);},function(){return stepsMixed(0);},meaningMC,function(){return sachTask(0);}],
+    [function(){return sachTask(1);},function(){return mixed(1);},function(){return stepsMixed(1);},matchMeaning,function(){return sachTask(1);}],
+    [function(){return sachTask(2);},function(){return mixed(2);},function(){return stepsMixed(1);}]]
+};
+function roundTasks(st,lv){return PLAN[st][lv].map(function(f){return f();});}
+/* Schulaufgaben-Check: 7 Rechenaufgaben, 3 Begründungsaufgaben */
+function examTasks(){
+  var calc=[function(){return powSimple(1);},function(){return powSq(1);},minusTerm,function(){return expand(1);},function(){return factor(1);},function(){return sums(1);},function(){return binom(1);},function(){return mixed(1);},function(){return binom(0);}];
+  var reason=[stepsLaw,reasonSquare,reason3,reasonLike,powReason,function(){return statement(1);},function(){return stepsMixed(1);},function(){return stepsBinom(1);}];
+  var c=shuffle(calc).slice(0,7).map(function(f){return f();}),r=shuffle(reason).slice(0,3).map(function(f){return f();});
+  return [c[0],c[1],r[0],c[2],c[3],r[1],c[4],c[5],r[2],c[6]];
+}
+
+/* =====================================================================
+   OBERFLÄCHE: Labor mit 5 Räumen, Runden zu 5 Aufgaben, gestufte Hilfen,
+   individuelle Fehlerdiagnose, Schulaufgaben-Check
+   ===================================================================== */
+var KEY='termfit7-v2',S,app,help=null,resetAsk=false;
+function per(lv){return lv===2?3:5;}
+function need(lv){return lv===2?2:3;}
+var RANKS=[[0,'Neu im Festteam'],[150,'Helferteam'],[400,'Organisationsteam'],[800,'Festleitung'],[1300,'Schulfest-Profi']];
+var KINDN={term:'Term umformen',gap:'Lücken füllen',mc:'Auswählen',select:'Alle finden',match:'Zuordnen',steps:'Fehler finden',counter:'Äquivalent?',sach:'Sachaufgabe'};
+var BADGES=[
+ ['first','Erstes Rätsel','Eine Aufgabe selbst gelöst',function(){return S.solved>=1;}],
+ ['s5','Fünferserie','5 Aufgaben in Folge auf Anhieb',function(){return S.best>=5;}],
+ ['det','Fehlerdetektiv','3 Fehler in Rechnungen gefunden',function(){return S.found>=3;}],
+ ['key1','Erster Schlüssel','Einen Raum vollständig geschafft',function(){return keysDone()>=1;}],
+ ['key3','Schlüsselbund','Drei Räume vollständig geschafft',function(){return keysDone()>=3;}],
+ ['key5','Generalschlüssel','Alle fünf Räume geschafft',function(){return keysDone()===5;}],
+ ['ex8','Schulaufgaben-fit','Check mit mindestens 8 von 10',function(){return S.examBest>=8;}],
+ ['ex10','Volltreffer','Check mit 10 von 10',function(){return S.examBest>=10;}]
+];
+function fresh(){return {xp:0,streak:0,best:0,solved:0,found:0,p:{},badges:[],examBest:0,ui:{view:'home'},round:null,exam:null};}
+function load(){try{var r=JSON.parse(localStorage.getItem(KEY));if(r&&r.p&&r.ui)return r;}catch(e){}return fresh();}
+var CAN_STORE=(function(){try{localStorage.setItem(KEY+'-t','1');var ok=localStorage.getItem(KEY+'-t')==='1';localStorage.removeItem(KEY+'-t');return ok;}catch(e){return false;}})();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function sp(st){if(!S.p[st])S.p[st]={lv:[0,0,0],learned:0};return S.p[st];}
+function parts(st){return sp(st).lv.filter(function(c,i){return c>=need(i);}).length;}
+function totalParts(){var s=0;ST.forEach(function(x){s+=parts(x.id);});return s;}
+function keysDone(){return ST.filter(function(x){return parts(x.id)===3;}).length;}
+function rank(){var r=RANKS[0];RANKS.forEach(function(x){if(S.xp>=x[0])r=x;});return r;}
+function nextRank(){for(var i=0;i<RANKS.length;i++)if(S.xp<RANKS[i][0])return RANKS[i];return null;}
+function checkBadges(){var nw=[];BADGES.forEach(function(b){if(S.badges.indexOf(b[0])<0&&b[3]()){S.badges.push(b[0]);nw.push(b);}});if(nw.length)toast('Neues Abzeichen: '+nw[0][1]);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function toast(t){var o=document.querySelector('.toast');if(o)o.remove();var d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove();},2800);}
+function M(m){return '<span class="mt">'+TH(m)+'</span>';}
+/* Text mit $Formel$ und **fett** */
+function OC(o){return '<span class="otx">'+(o.m?M(o.m):TX(o.t))+'</span>';}
+function TX(s){var out='';String(s).split('$').forEach(function(p,i){out+=i%2?M(p):esc(p).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');});return out;}
+var KEYSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M11 12h10M17 12v4M20 12v3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+function keyRow(n){var h='';for(var i=0;i<3;i++)h+='<span class="kp1'+(i<n?' on':'')+'">'+KEYSVG+'</span>';return '<span class="keys" aria-label="'+n+' von 3 Schlüsselteilen">'+h+'</span>';}
+
+/* ---------- Visualisierungen ---------- */
+var COLORS=['hl1','hl2','hl3','hl4'];
+function gridHTML(g){
+  var items=[],keys=[];
+  g.rows.forEach(function(r){g.cols.forEach(function(c){var res=null,k=null;try{var p=pmul(P(r),P(c)),ts=pterms(p);res=pstr(p);k=ts.length===1?mkey(ts[0].ex):null;}catch(e){}
+    var cc=/^−/.test(c)?'('+c+')':c,rr=/^−/.test(r)&&g.rows.length>1?'('+r+')':r;items.push({m:rr+' · '+cc,res:res,k:k});keys.push(k);});});
+  var cnt={};keys.forEach(function(k){if(k!==null)cnt[k]=(cnt[k]||0)+1;});var col={},n=0;keys.forEach(function(k){if(k!==null&&cnt[k]>1&&!col.hasOwnProperty(k)){col[k]=COLORS[n%4];n++;}});
+  var fac=g.rows.length>1?'('+g.rows.join(' + ').replace(/\+ −/g,'− ')+')':g.rows[0],fac2='('+g.cols.join(' + ').replace(/\+ −/g,'− ')+')';
+  return '<div class="prods"><div class="prodh">'+M(fac+' · '+fac2)+'</div><div class="prodl">'+items.map(function(it){return '<span class="pc '+(it.k!==null&&col[it.k]?col[it.k]:'')+'">'+M(it.m)+(it.res!==null?' = '+M(it.res):'')+'</span>';}).join('')+'</div></div>';
+}
+/* Algebra-Bausteine: Quadrat x², Stab x, Rechteck xy, kleines Quadrat 1; rot = negativ */
+function tileOf(t){
+  var vs=Object.keys(t.ex).filter(function(v){return t.ex[v]>0;}),c=qval(t.c),n=Math.abs(c),neg=c<0,shape,lab='';
+  if(!vs.length)shape='u';else if(vs.length===1&&t.ex[vs[0]]===1){shape='bar';lab='<i>'+vs[0]+'</i>';}
+  else if(vs.length===1&&t.ex[vs[0]]===2){shape='sq';lab=TH(vs[0]+'^2');}
+  else if(vs.length===2&&t.ex[vs[0]]===1&&t.ex[vs[1]]===1){shape='rc';lab=TH(vs.join(''));}
+  else{shape='gen';lab=TH(mkey(t.ex));}
+  var h='';if(n!==Math.round(n)||n>9)return '<span class="tl tl-'+shape+(neg?' neg':'')+' many">'+(neg?'−':'')+numStr(n)+' · '+lab+'</span>';
+  for(var i=0;i<n;i++)h+='<span class="tl tl-'+shape+(neg?' neg':'')+'">'+lab+'</span>';return h;
+}
+function tilesOfTerm(m,sorted){
+  var ps=splitTop(m),groups=[];
+  ps.forEach(function(p){try{pterms(P(p)).forEach(function(t){groups.push(t);});}catch(e){}});
+  if(sorted){var order=[];groups.forEach(function(g){var k=mkey(g.ex);if(order.indexOf(k)<0)order.push(k);});groups=order.reduce(function(a,k){return a.concat(groups.filter(function(g){return mkey(g.ex)===k;}));},[]);}
+  return '<span class="tiles">'+groups.map(function(g){return '<span class="tg">'+tileOf(g)+'</span>';}).join('')+'</span>';
+}
+function tilesLegend(){return '<p class="cap tleg"><span class="tl tl-sq sm"></span> Quadrat <span class="tl tl-bar sm"></span> Stab <span class="tl tl-u"></span> Einer · rot: mit Minus</p>';}
+function visHTML(v){
+  if(!v)return '';
+  var cap=v.cap?'<p class="cap">'+TX(v.cap)+'</p>':'';
+  if(v.type==='grid')return gridHTML(v)+(cap||'<p class="cap">Jeder Summand wird mit jedem Summanden multipliziert. Gleiche Farbe heißt gleichartig.</p>');
+  if(v.type==='grids')return v.list.map(gridHTML).join('')+'<p class="cap">Jeder Faktor vor einer Klammer wird mit jedem Summanden der Klammer multipliziert.</p>';
+  if(v.type==='chips'){var total=0,b=v.items[0][0];var h='<div class="chips">';v.items.forEach(function(it,i){if(i)h+='<span class="cdot">·</span>';h+='<span class="cgroup">';for(var j=0;j<it[1];j++)h+='<span class="chip"><i>'+it[0]+'</i></span>';h+='</span>';total+=it[1];});
+    return h+'</div>'+(cap||'<p class="cap">Insgesamt '+total+' Faktoren <i>'+b+'</i>.</p>');}
+  if(v.type==='tiles')return '<div class="tbox"><div class="trow">'+tilesOfTerm(v.m,false)+'</div>'+(v.sort?'<div class="trow"><span class="tarrow">geordnet</span>'+tilesOfTerm(v.m,true)+'</div>':'')+'</div>'+tilesLegend()+cap;
+  if(v.type==='tilescmp')return '<div class="tcmp"><div><span class="lbl">'+M(v.a)+'</span>'+tilesOfTerm(v.a)+'</div><div><span class="lbl">'+M(v.b)+'</span>'+tilesOfTerm(v.b)+'</div></div>'+tilesLegend()+cap;
+  if(v.type==='flip'){var neg;try{neg=pstr(padd(pnum(Q(0)),P(v.a),-1));}catch(e){neg=v.a;}
+    return '<div class="tbox"><div class="trow"><span class="tarrow">in der Klammer</span>'+tilesOfTerm(v.a)+'</div><div class="trow"><span class="tarrow">nach −( )</span>'+tilesOfTerm(neg)+'</div></div>'+tilesLegend()+cap;}
+  if(v.type==='square'){var A=R0.sqa||5,B=R0.sqb||3,u=200/(A+B),pa=A*u,pb=B*u;
+    var svg='<svg viewBox="-34 -26 268 262" class="sq" role="img" aria-label="Quadrat mit Seite a plus b, zerlegt in a², ab, ab und b²">'+
+      '<rect x="0" y="0" width="'+pa+'" height="'+pa+'" class="f1"/><rect x="'+pa+'" y="0" width="'+pb+'" height="'+pa+'" class="f2"/>'+
+      '<rect x="0" y="'+pa+'" width="'+pa+'" height="'+pb+'" class="f2"/><rect x="'+pa+'" y="'+pa+'" width="'+pb+'" height="'+pb+'" class="f3"/>'+
+      '<text x="'+pa/2+'" y="'+(pa/2+6)+'" class="sl1">a²</text><text x="'+(pa+pb/2)+'" y="'+(pa/2+6)+'" class="sl1">ab</text><text x="'+pa/2+'" y="'+(pa+pb/2+6)+'" class="sl1">ab</text><text x="'+(pa+pb/2)+'" y="'+(pa+pb/2+6)+'" class="sl1">b²</text>'+
+      '<text x="'+pa/2+'" y="-8" class="sl2" text-anchor="middle">a</text><text x="'+(pa+pb/2)+'" y="-8" class="sl2" text-anchor="middle">b</text><text x="-14" y="'+(pa/2+5)+'" class="sl2" text-anchor="middle">a</text><text x="-14" y="'+(pa+pb/2+5)+'" class="sl2" text-anchor="middle">b</text></svg>';
+    return '<div class="sqbox">'+svg+'<div class="sqctl"><p class="cap" style="margin:0 0 8px">Verändere die Seiten. Die Aufteilung bleibt immer gleich: ein Quadrat '+M('a^2')+', <b>zwei</b> Rechtecke '+M('ab')+', ein Quadrat '+M('b^2')+'.</p><label class="sl" for="sqa"><span><i>a</i></span><input type="range" id="sqa" data-sq="a" min="2" max="8" value="'+A+'"></label>'+
+      '<label class="sl" for="sqb"><span><i>b</i></span><input type="range" id="sqb" data-sq="b" min="1" max="6" value="'+B+'"></label></div></div>'+cap;}
+  if(v.type==='rect'){
+    var f=function(s){s=String(s);if(/^3/.test(s))return 3;if(/^2[a-z]$/.test(s))return 2;if(/^0,5/.test(s))return .5;if(/\+ 2x/.test(s))return 1.45;if(/\+/.test(s))return 1.3;if(/−/.test(s))return .72;return 1;};
+    var w0=70,h0=48,fw=f(v.w2),fh=f(v.h2);if(v.w===v.h){h0=w0;}
+    var W=w0*fw,Hh=h0*fh,ox=w0+60,sc=Math.min(1,150/Hh,210/W);W*=sc;Hh*=sc;var w1=w0*sc,h1=h0*sc;
+    var inner='';if(fw===Math.round(fw)&&fh===Math.round(fh)&&fw*fh>1){for(var i=1;i<fw;i++)inner+='<line x1="'+(ox+w1*i)+'" y1="20" x2="'+(ox+w1*i)+'" y2="'+(20+Hh)+'" class="dash"/>';for(var j=1;j<fh;j++)inner+='<line x1="'+ox+'" y1="'+(20+h1*j)+'" x2="'+(ox+W)+'" y2="'+(20+h1*j)+'" class="dash"/>';}
+    else inner='<rect x="'+ox+'" y="20" width="'+Math.min(w1,W)+'" height="'+Math.min(h1,Hh)+'" class="old"/>';
+    return '<svg viewBox="-24 0 '+(ox+W+60)+' '+(Math.max(Hh,h0)+56)+'" class="rectv" role="img" aria-label="Figur vorher und nachher">'+
+      '<rect x="0" y="20" width="'+w0+'" height="'+h0+'" class="f1"/><text x="'+w0/2+'" y="14" class="sl2" text-anchor="middle">'+esc(v.w)+'</text><text x="-6" y="'+(20+h0/2+5)+'" class="sl2" text-anchor="end">'+esc(v.h)+'</text><text x="'+w0/2+'" y="'+(20+h0+20)+'" class="sl3">vorher</text>'+
+      '<rect x="'+ox+'" y="20" width="'+W+'" height="'+Hh+'" class="f2"/>'+inner+'<text x="'+(ox+W/2)+'" y="14" class="sl2" text-anchor="middle">'+esc(v.w2)+'</text><text x="'+(ox+W+6)+'" y="'+(20+Hh/2+5)+'" class="sl2" text-anchor="start">'+esc(v.h2)+'</text><text x="'+(ox+W/2)+'" y="'+(20+Hh+20)+'" class="sl3">nachher</text></svg>'+cap;}
+  return '';
+}
+var R0={};
+
+/* ---------- Seitenaufbau ---------- */
+function render(){
+  var v=S.ui.view;
+  if(v==='room')renderRoom();else if(v==='exam')renderExam();else renderHome();
+  if(help)app.insertAdjacentHTML('beforeend',helpHTML());
+}
+function topbar(title,sub,right){return '<div class="topbar"><button class="back" data-a="home" aria-label="Zurück zur Übersicht">←</button><div class="tt"><span>'+sub+'</span><h1>'+title+'</h1></div>'+(right||'')+'</div>';}
+function renderHome(){
+  var r=rank(),nr=nextRank(),tp=totalParts(),rd=S.round&&!S.round.over?S.round:null;
+  var h='<header class="hero"><div class="herotext"><p class="eyebrow">Mathematik 7 · Terme vereinfachen</p><h1>Schlüssel fürs Schulfest</h1>'+
+    '<p class="lead">'+TX(STORY)+'</p>'+
+    '<div class="stats"><div><b>'+tp+'</b><span>von 15 Schlüsselteilen</span></div><div><b>'+keysDone()+'</b><span>von 5 Räumen geschafft</span></div><div><b>'+S.xp+'</b><span>Punkte · '+r[1]+'</span></div></div>'+
+    (nr?'<div class="rankbar" aria-label="Fortschritt zum nächsten Rang"><span style="width:'+Math.round((S.xp-r[0])/(nr[0]-r[0])*100)+'%"></span></div><p class="small">Noch '+(nr[0]-S.xp)+' Punkte bis „'+nr[1]+'“</p>':'')+
+    (rd?'<button class="btn primary" data-a="resume">Weitermachen: Raum '+rd.st+', Stufe '+(rd.lv+1)+', Aufgabe '+(Math.min(rd.i,per(rd.lv)-1)+1)+' von '+per(rd.lv)+'</button>':'')+
+    (!CAN_STORE?'<p class="warn">Dieser Browser darf hier nichts speichern, zum Beispiel in einem privaten Fenster. Dein Fortschritt geht beim Neuladen verloren.</p>':'')+
+    '</div><div class="herofig" aria-hidden="true"><div class="hf1">'+TH('2(x + 3) − (x − 1)^2')+'</div><div class="hf2">= '+TH('[1:2x] + [2:6] − x^2 + [1:2x] − [2:1]')+'</div><div class="hf3">= '+TH('−x^2 + [1:4x] + [2:5]')+'</div></div></header>';
+  h+='<section class="sec"><div class="sechead"><h2>Die fünf Räume</h2><p>Reihenfolge wie im Unterricht. Alle Türen sind offen.</p></div><div class="path">';
+  ST.forEach(function(s){var n=parts(s.id);
+    h+='<button class="stc'+(n===3?' full':'')+'" data-a="open" data-st="'+s.id+'"><span class="stn">Raum '+s.id+' · '+s.lock+'</span><span class="stt">'+s.t+'</span><span class="sts">'+s.s+'</span>'+
+      '<span class="stf">'+keyRow(n)+'</span></button>';});
+  h+='<button class="stc vault" data-a="exam"><span class="stn">Sekretariat · Generalprobe</span><span class="stt">Schulaufgaben-Check</span><span class="sts">10 gemischte Aufgaben: Rechnen und Begründen. Ohne Tipps, ein Versuch pro Aufgabe.</span><span class="stf"><span class="plan">'+(S.examBest?'Bestwert: '+S.examBest+' von 10':'Noch nicht gespielt')+'</span></span></button>';
+  h+='</div></section>';
+  h+='<section class="sec"><div class="sechead"><h2>Abzeichen</h2><p>'+S.badges.length+' von '+BADGES.length+'</p></div><div class="badges">';
+  BADGES.forEach(function(b){var on=S.badges.indexOf(b[0])>=0;h+='<div class="badge'+(on?' on':'')+'"><span class="bdg" aria-hidden="true">'+(on?'✓':'')+'</span><b>'+b[1]+'</b><span>'+b[2]+'</span></div>';});
+  h+='</div></section><footer class="foot"><button class="btn small" data-a="help" data-h="rules">Regelheft</button><button class="btn small" data-a="help" data-h="teacher">Info für Lehrkräfte</button><span class="grow"></span>'+
+    (resetAsk?'<span class="small">Alles löschen?</span><button class="btn small danger" data-a="resetyes">Ja, löschen</button><button class="btn small" data-a="resetno">Abbrechen</button>':'<button class="btn small" data-a="reset">Fortschritt löschen</button>')+'</footer>';
+  app.innerHTML=h;
+}
+function helpHTML(){
+  var b='';
+  if(help==='rules'){b='<h2>Regelheft</h2>';ST.forEach(function(s){var rs=[];CARDS[s.id].forEach(function(c){(c.rules||[]).forEach(function(r){rs.push(r);});});if(!rs.length)return;b+='<h3>Raum '+s.id+' · '+s.t+'</h3><ul>'+rs.map(function(r){return '<li><b>'+r[0]+':</b> '+TX(r[1])+'</li>';}).join('')+'</ul>';});}
+  else b='<h2>Info für Lehrkräfte</h2>'+
+    '<h3>Lehrplanbezug</h3><p>LehrplanPLUS Gymnasium Bayern, Mathematik 7, Lernbereich 1.2 „Umformen von Termen“: Äquivalenz und Rechengesetze, Potenzprodukte mit natürlichen Exponenten, Zusammenfassen, Klammern auflösen, Ausmultiplizieren, Multiplizieren von Summen, Ausklammern in einfachen Fällen, binomische Formeln (begründen und anwenden), Terme im Sachzusammenhang deuten. Die fünf Räume folgen der Reihenfolge des Verlaufsplans.</p>'+
+    '<h3>Bewusst nicht enthalten</h3><p>Bruchterme, negative Exponenten, Faktorisieren mit binomischen Formeln, Gleichungen.</p>'+
+    '<h3>Äquivalenz</h3><p>Äquivalenz wird nur durch Umformen mit Rechengesetzen begründet. Einsetzen von Zahlen kommt nur als Gegenbeispiel zum Widerlegen vor. Mehrere Aufgaben thematisieren ausdrücklich, dass gleiche Werte bei einzelnen Zahlen nichts beweisen. Die App selbst vergleicht Terme intern über ihre ausmultiplizierte Normalform, nicht durch Einsetzen.</p>'+
+    '<h3>Aufgabenformate</h3><p>Die Stufen „Grundlagen“ und „Anwenden“ haben je 5 Aufgaben, „Vertiefen“ hat 3, jeweils in wechselnden Formaten: Term umformen, Lücken füllen, Auswählen, alle passenden finden, Zuordnen, Fehler in einer Rechnung finden und erklären, Äquivalenz entscheiden und begründen, Sachaufgaben mit Deutung. Danach folgt eine Auswertung und die Weiterleitung zur nächsten Stufe.</p>'+
+    '<h3>Gestufte Hilfen und Rückmeldung</h3><ul><li>Bis zu drei Tipps je Aufgabe, passend zur konkreten Aufgabe: 1. Struktur erkennen (Hervorhebung), 2. Regel oder Bild mit den Zahlen der Aufgabe, 3. erster Schritt mit Lücken. Das Beispiel aus einem Tipp wird nicht als Lösung akzeptiert.</li><li>Fehlerdiagnose: typische Fehler (Vorzeichen, fehlendes gemischtes Glied, Exponentenfehler, nicht gleichartige Summanden zusammengefasst) werden benannt. Zusätzlich zeigt die App, welche Summanden der Eingabe stimmen und welche nicht, und wie viele fehlen.</li><li>„Lösung zeigen“ erst nach allen Tipps und einer Rückfrage. Die eigene falsche Antwort bleibt rot markiert, wird kommentiert und der Lösung gegenübergestellt.</li></ul>'+
+    '<h3>Gestaltung nach Prinzipien des multimedialen Lernens</h3><ul><li>Vorwissen und Segmentierung: kurze Abschnitte im Tab „Verstehen“, das Kind bestimmt das Tempo.</li><li>Bild und Term zusammen (räumliche Nähe, alles in einer Spalte untereinander): Algebra-Bausteine, Übersicht der Teilprodukte (jeder Summand mit jedem), Potenz-Kärtchen, Quadrat zur binomischen Formel, Rechteckskizzen.</li><li>Signalisierung: Operatoren fett (Vereinfache, Begründe, Ordne zu …), farbige Hervorhebung gleichartiger Summanden.</li><li>Ausgearbeitete Beispiele Schritt für Schritt mit Begründung jedes Schritts.</li><li>Ansprache mit „du“ (Personalisierung), Spielelemente nur in Rahmenhandlung und Auswertung (Kohärenz).</li><li>Rahmenhandlung aus dem Schulalltag (Schulfest vorbereiten): Kioskpreise, Losboxen, Beete, Spielfelder. Die Sachaufgaben greifen diese Orte auf.</li></ul>'+
+    '<h3>Bewertung</h3><p>Ein Schlüsselteil gibt es, wenn in einer Stufe mindestens 3 von 5 Aufgaben (in der Stufe „Vertiefen“ 2 von 3) ohne „Lösung zeigen“ gelöst sind. Der Schulaufgaben-Check enthält 7 Rechenaufgaben und 3 Begründungsaufgaben.</p>'+
+    '<h3>Speichern</h3><p>Der Fortschritt wird nur im Browser des Geräts gespeichert, auch mitten in einer Runde. Bei geteilten Tablets „Fortschritt löschen“ nutzen.</p>';
+  return '<div class="ov" data-a="closehelp"><div class="sheet" role="dialog" aria-label="Hilfe" data-stop="1">'+b+'<div class="actions"><button class="btn primary" data-a="closehelp" data-force="1">Schließen</button></div></div></div>';
+}
+
+/* ---------- Raum ---------- */
+function renderRoom(){
+  var st=S.ui.st,s=ST[st-1],tab=S.ui.tab||'learn';
+  var h=topbar(s.t,'Raum '+st+' · '+s.lock,keyRow(parts(st)));
+  h+='<div class="tabs" role="tablist"><button role="tab" aria-selected="'+(tab==='learn')+'" class="tab'+(tab==='learn'?' on':'')+'" data-a="tab" data-t="learn">1 Verstehen</button><button role="tab" aria-selected="'+(tab==='practice')+'" class="tab'+(tab==='practice'?' on':'')+'" data-a="tab" data-t="practice">2 Rätsel lösen</button></div>';
+  h+='<p class="mission"><b>Dein Auftrag '+esc(s.at)+':</b> '+TX(s.story)+'</p><div id="body"></div>';
+  app.innerHTML=h;
+  if(tab==='learn')renderLearn();else renderPractice();
+}
+function stepsHTML(term,steps){return '<div class="steps"><div class="srow first"><span class="sm">'+M(term)+'</span></div>'+steps.map(function(s){return '<div class="srow"><span class="sm">= '+M(s[0])+'</span><span class="why">'+TX(s[1])+'</span></div>';}).join('')+'</div>';}
+function renderLearn(){
+  var st=S.ui.st,cs=CARDS[st],L=S.ui.learn||(S.ui.learn={s:0,step:0,pick:null});if(L.s>=cs.length)L.s=0;var c=cs[L.s];
+  var h='<div class="segs" aria-label="Abschnitte">'+cs.map(function(x,i){return '<button class="seg'+(i===L.s?' on':'')+(i<L.s?' done':'')+'" data-a="slide" data-s="'+i+'"><span>Abschnitt '+(i+1)+'</span>'+esc(x.h)+'</button>';}).join('')+'</div>';
+  h+='<div class="learn"><div class="lcol"><section class="box"><div class="boxhead"><h2>'+esc(c.h)+'</h2>'+''+'</div><p class="ltxt">'+TX(c.txt)+'</p>';
+  if(c.rules)h+='<div class="rules">'+c.rules.map(function(r){return '<div class="rule"><span>'+r[0]+'</span><span class="rl">'+TX(r[1])+'</span></div>';}).join('')+'</div>';
+  h+='</section>';
+  if(c.vis)h+='<section class="box visbox"><h2>Veranschaulichung</h2>'+visHTML(c.vis)+'</section>';
+  h+='</div><div class="lcol">';
+  if(c.ex){h+='<section class="box ex"><h2>Musterbeispiel Schritt für Schritt</h2><div class="steps"><div class="srow first"><span class="sm">'+M(c.ex.term)+'</span></div>';
+    c.ex.steps.forEach(function(s,i){if(i<L.step)h+='<div class="srow"><span class="sm">= '+M(s[0])+'</span><span class="why">'+TX(s[1])+'</span></div>';});
+    h+='</div>';
+    if(L.step<c.ex.steps.length)h+='<button class="btn" data-a="nextstep">Nächster Schritt '+(L.step+1)+' von '+c.ex.steps.length+'</button>';
+    else if(c.ex.end)h+='<p class="note">'+TX(c.ex.end)+'</p>';
+    h+='</section>';}
+  var exDone=!c.ex||L.step>=c.ex.steps.length;
+  if(exDone&&c.check){
+    var k=c.check,picked=L.pick!==null&&L.pick!==undefined,ok=picked&&k.opts[L.pick].ok;
+    h+='<section class="box"><h2>Überprüfe dein Verständnis</h2><p class="q">'+TX(k.q)+'</p><div class="opts">';
+    k.opts.forEach(function(o,i){var cls=!picked?'':(ok&&o.ok?' ok':(L.pick===i&&!o.ok?' bad':''));h+='<button class="opt'+cls+'" data-a="cpick" data-i="'+i+'"'+(ok?' disabled':'')+'>'+OC(o)+'</button>';});
+    h+='</div>';
+    if(picked){var o=k.opts[L.pick];h+='<div class="fb '+(o.ok?'ok':'bad')+'">'+(o.ok?'<b>Richtig.</b>':'<b>Noch nicht.</b> '+TX(o.why)+' Wähle noch einmal.')+'</div>';}
+    h+='</section>';}
+  var last=L.s>=cs.length-1;
+  h+='<div class="actions">'+(L.s>0?'<button class="btn" data-a="slide" data-s="'+(L.s-1)+'">Zurück</button>':'')+(last?'<button class="btn primary" data-a="tab" data-t="practice">Zu den Rätseln</button>':'<button class="btn primary" data-a="slide" data-s="'+(L.s+1)+'">Weiter zu Abschnitt '+(L.s+2)+'</button>')+'</div></div></div>';
+  document.getElementById('body').innerHTML=h;
+}
+
+/* ---------- Runden ---------- */
+function newRound(st,lv){S.round={st:st,lv:lv,tasks:roundTasks(st,lv),i:0,res:[],over:false,R:null};S.round.R=newR(S.round.tasks[0],false);}
+function ensureRound(){var st=S.ui.st,lv=S.ui.lv||0;if(!S.round||S.round.st!==st||S.round.lv!==lv)newRound(st,lv);return S.round;}
+function newR(t,exam){return {task:t,exam:exam,phase:0,keys:[],num:'',gaps:(t.gaps||[]).map(function(){return [];}),gok:(t.gaps||[]).map(function(){return false;}),gi:0,gbad:[],sel:[],sbad:[],pairs:{},mok:{},lsel:null,mbad:[],tries:0,hints:0,hintsTot:0,err:false,revealed:false,done:false,ok:false,fb:null,dead:[],last:null,ask:false,ack:false,eqWrong:null,line:null,term0:null};}
+function curR(){return S.ui.view==='exam'?(S.exam&&S.exam.R):(S.round&&S.round.R);}
+function modeOf(R){var t=R.task,k=t.kind,ph=R.phase;
+  if(k==='steps')return ['line','mc','term'][ph];
+  if(k==='counter')return ph===0?'eq':(t.eq?'mc':'num');
+  if(k==='sach')return ph===0?'term':'mc';
+  return k;}
+var LAWWHY=['Beim Kommutativgesetz werden nur Summanden oder Faktoren vertauscht. Ist das hier der entscheidende Schritt?','Beim Assoziativgesetz werden nur Klammern versetzt. Hier gibt es keine solche Klammer.','Beim Distributivgesetz wird ein Faktor auf die Summanden einer Klammer verteilt. Steht in Term 1 eine Klammer?','Hier werden keine gleichartigen Summanden addiert.'];
+function mcOpts(R){var t=R.task;if(t.kind==='steps')return t.errOpts;if(t.kind==='sach')return t.follow.opts;
+  if(t.kind==='counter')return t.lawOpts.map(function(l,i){return {t:l,ok:i===t.law||(t.law===3&&i===2),why:LAWWHY[i]};});return t.opts;}
+function hintsOf(R){var t=R.task;if(R.exam)return [];var h=t['hints'+R.phase];if(h)return h;return R.phase===0&&t.hints?t.hints:[];}
+function promptOf(R){var t=R.task,ph=R.phase;
+  if(t.kind==='counter')return ph===0?'**Entscheide**: Sind die beiden Terme äquivalent?':(t.eq?'**Begründe**: Mit welcher Umformung kommst du von Term 1 zu Term 2?':'**Widerlege** mit einem Gegenbeispiel: **Gib** eine Zahl für $'+t.v+'$ **an**, für die die beiden Terme verschiedene Werte haben.');
+  if(t.kind==='steps')return ph===0?t.q:ph===1?'**Erkläre** den Fehler: Was ist in der markierten Zeile falsch?':'**Verbessere**: Schreibe die markierte Zeile richtig. Du darfst auch gleich weiter vereinfachen.';
+  if(t.kind==='sach')return ph===0?t.ask:t.follow.q;
+  return t.q;}
+function phaseLabel(R){var t=R.task;var n=t.kind==='steps'?3:(t.kind==='counter'||t.kind==='sach')?2:1;return n>1?'<span class="phs">Teil '+(R.phase+1)+' von '+n+'</span>':'';}
+function shownHTML(R){var t=R.task,h='';
+  if(t.kind==='term')return '<div class="bigterm'+(t.term.length>30?' long':'')+'">'+M(t.term)+'</div>';
+  if(t.kind==='counter')return (t.ctx?'<p class="ctx">'+TX(t.ctx)+'</p>':'')+'<div class="pair"><div><span class="lbl">'+(t.n1||'Term 1')+'</span>'+M(t.t1)+'</div><div><span class="lbl">'+(t.n2||'Term 2')+'</span>'+M(t.t2)+'</div></div>';
+  if(t.kind==='mc'){if(t.show)h+='<div class="bigterm">'+M(t.show)+'</div>';if(t.showT)h+='<blockquote class="claim">'+TX(t.showT)+'</blockquote>';if(t.vis)h+=visHTML(t.vis);return h;}
+  if(t.kind==='match'&&t.start)return '<div class="bigterm sm">'+M(t.start)+'</div>';
+  if(t.kind==='steps'){h='<div class="slist"><div class="lrow first"><span class="ln"></span>'+M(t.start)+'</div>';
+    t.lines.forEach(function(l,i){var cls='';if(R.phase>0||R.done){if(i===t.bad)cls=' badline';}else if(R.line!==null&&R.line===i)cls=' tried';
+      var tap=R.phase===0&&!R.done;h+='<'+(tap?'button data-a="line" data-i="'+i+'"':'div')+' class="lrow'+(tap?' tap':'')+cls+'"><span class="ln">Zeile '+(i+1)+'</span><span class="otx">= '+M(l)+'</span></'+(tap?'button':'div')+'>';});
+    return h+'</div>';}
+  if(t.kind==='sach'){h='<p class="ctx">'+TX(t.ctx)+'</p>'+(t.vis?'<div class="sachvis">'+visHTML(t.vis)+'</div>':'');
+    if(R.phase>=1&&R.term0)h+='<div class="mine"><span>Dein Term</span>'+M(R.term0)+'</div>';return h;}
+  return '';}
+function roundBar(rd){return '<div class="rbar" aria-label="Aufgabe '+(rd.i+1)+' von '+per(rd.lv)+'">'+rd.tasks.map(function(_,i){var r=rd.res[i];return '<i class="'+(r==='ok1'?'f':r==='ok'?'f2':r==='rev'?'x':i===rd.i?'c':'')+'"></i>';}).join('')+'</div>';}
+function levelsHTML(st,lv){var p=sp(st);return '<div class="levels" role="group" aria-label="Stufe wählen">'+LV.map(function(l,i){return '<button class="lvl'+(i===lv?' on':'')+(p.lv[i]>=need(i)?' done':'')+'" data-a="lv" data-l="'+i+'"><span>'+l+' · '+LVN[i]+'</span><span class="small">'+(p.lv[i]>=need(i)?'Schlüsselteil ✓':'Bestwert '+p.lv[i]+' von '+per(i))+'</span></button>';}).join('')+'</div>';}
+function renderPractice(){
+  var rd=ensureRound(),st=rd.st,lv=rd.lv,h=levelsHTML(st,lv);
+  if(rd.over){h+=summaryHTML(rd);document.getElementById('body').innerHTML=h;return;}
+  var R=rd.R;
+  h+='<div class="rhead">'+roundBar(rd)+'<span class="small">Aufgabe '+(rd.i+1)+' von '+per(rd.lv)+' · <b>'+KINDN[R.task.kind]+'</b></span></div>';
+  h+=taskHTML(R,rd.i===per(rd.lv)-1?'Zur Auswertung':'Nächste Aufgabe');
+  document.getElementById('body').innerHTML=h;
+}
+function summaryHTML(rd){
+  var okn=rd.res.filter(function(r){return r!=='rev';}).length,got=okn>=need(rd.lv),s=ST[rd.st-1];
+  var lab={ok1:'auf Anhieb',ok:'mit Hilfe gelöst',rev:'Lösung angesehen'};
+  var h='<div class="endbox"><p class="eyebrow">Raum '+rd.st+' · '+LV[rd.lv]+' · Auswertung</p><p class="big">'+okn+' von '+per(rd.lv)+' selbst gelöst</p>'+
+    (got?'<p class="gotkey">'+KEYSVG+' Schlüsselteil '+(rd.lv+1)+' für den Raum „'+esc(s.lock)+'“ gefunden!</p>':'<p>Für ein Schlüsselteil brauchst du '+need(rd.lv)+' selbst gelöste Aufgaben.</p>')+
+    '<ul class="reslist">'+rd.tasks.map(function(t,i){var r=rd.res[i];return '<li class="'+r+'"><span>'+(r==='rev'?'○':'✓')+'</span>'+(i+1)+'. '+KINDN[t.kind]+' <em>'+lab[r]+'</em></li>';}).join('')+'</ul>';
+  var nxt,nl;if(rd.lv<2){nxt='data-a="golv" data-l="'+(rd.lv+1)+'"';nl='Weiter zu Stufe '+(rd.lv+2)+': '+LVN[rd.lv+1];}
+  else if(rd.st<5){nxt='data-a="open" data-st="'+(rd.st+1)+'"';nl='Weiter zu Raum '+(rd.st+1)+': '+ST[rd.st].t;}
+  else{nxt='data-a="exam"';nl='Weiter zur Generalprobe: Schulaufgaben-Check';}
+  if(got)h+='<div class="actions"><button class="btn" data-a="golv" data-l="'+rd.lv+'">Stufe noch einmal</button><button class="btn primary" '+nxt+'>'+nl+'</button></div>';
+  else h+='<p class="small">Tipp: Schau dir im Teil „1 Verstehen“ das Beispiel noch einmal an. Die neue Runde hat neue Zahlen.</p><div class="actions"><button class="btn primary" data-a="golv" data-l="'+rd.lv+'">Stufe noch einmal (neue Aufgaben)</button><button class="btn" data-a="tab" data-t="learn">Zu „Verstehen“</button><button class="btn" '+nxt+'>Trotzdem weiter</button></div>';
+  return h+'</div>';
+}
+
+/* ---------- Aufgabe darstellen ---------- */
+function taskHTML(R,nextLabel){
+  var t=R.task,mode=modeOf(R),hs=hintsOf(R);
+  var h='<div class="practice"><section class="taskcol"><div class="taskcard"><p class="q">'+phaseLabel(R)+TX(promptOf(R))+'</p>'+shownHTML(R)+'</div>';
+  if(!R.done)for(var i=0;i<R.hints&&i<hs.length;i++){var hh=hs[i];h+='<div class="hint"><b>Tipp '+(i+1)+' von '+hs.length+'</b><p>'+TX(hh.t)+'</p>'+(hh.m?'<div class="bigterm sm">'+M(hh.m)+'</div>':'')+(hh.vis?visHTML(hh.vis):'')+'</div>';}
+  if(R.done)h+=resultHTML(R);
+  h+='</section><section class="anscol">'+answerHTML(R,mode,nextLabel)+'</section></div>';
+  return h;
+}
+function curOf(R){return (R.cur==null||R.cur>R.keys.length)?R.keys.length:R.cur;}
+var CARET='<span class="caret"></span>';
+function THin(m,cur){
+  var h='',prev=null,i=0,cell=function(j,x){return '<span class="ck" data-a="cur" data-i="'+(j+1)+'">'+x+'</span>';};
+  while(i<m.length){
+    if(i===cur)h+=CARET;var c=m[i];
+    if(c==='^'){var k=i+1;while(k<m.length&&/[0-9]/.test(m[k]))k++;h+='<sup>';
+      if(k===i+1)h+=cell(i,'<span class="ph">□</span>');else for(var j=i+1;j<k;j++){if(j===cur)h+=CARET;h+=cell(j,m[j]);}
+      h+='</sup>';i=k;prev='v';continue;}
+    var x;
+    if(/[0-9,]/.test(c)){x=c;prev='v';}else if(/[a-zA-Z]/.test(c)){x='<i>'+c+'</i>';prev='v';}
+    else if(c==='²'){x='<sup>2</sup>';prev='v';}else if(c==='+'){x='<span class="op">+</span>';prev='o';}
+    else if(c==='−'){x=prev==='v'?'<span class="op">−</span>':'−';prev='o';}else if(c==='·'){x='<span class="dot">·</span>';prev='o';}
+    else if(c===':'){x='<span class="op">:</span>';prev='o';}else if(c===')'){x=')';prev='v';}else{x=esc(c);prev='o';}
+    h+=cell(i,x);i++;}
+  if(cur>=m.length)h+=CARET;return h;}
+function ansLine(R,cls){var live=!R.done;
+  return '<div class="ansline'+cls+'" aria-live="polite"><span class="eqs">=</span><span class="tv"'+(live?' data-a="curend"':'')+'>'+(R.keys.length?(live?THin(R.keys.join(''),curOf(R)):TH(R.keys.join(''))):(live?CARET:'')+'<span class="ph2">'+(R.done?'keine Eingabe':'Tippe deinen Term')+'</span>')+'</span></div>';}
+function gapLine(R){var t=R.task,ps=t.tpl.split('□'),h='<div class="gapline">';
+  ps.forEach(function(p,i){var sup=false;if(i<ps.length-1&&/\^$/.test(p)){p=p.slice(0,-1);sup=true;}
+    h+=M(p);
+    if(i<ps.length-1){var g=R.gaps[i],cls=R.gok[i]?' ok':R.gbad.indexOf(i)>=0?' bad':'';if(i===R.gi&&!R.done&&!R.gok[i])cls+=' on';
+      var b='<button class="gapb'+cls+'" data-a="gap" data-i="'+i+'" aria-label="Lücke '+(i+1)+'"'+(R.done||R.gok[i]?' disabled':'')+'>'+(g.length?TH(g.join('')):'<span class="gnum">'+(ps.length>2?(i+1):'')+'</span>')+'</button>';
+      h+=sup?'<sup class="gsup">'+b+'</sup>':b;}});
+  return h+'</div>';}
+function answerHTML(R,mode,nextLabel){
+  var t=R.task,h='';
+  if(mode==='term'){h+=ansLine(R,R.done?(R.ok?' ok':' badl'):'');if(!R.done)h+=keypad(t.vars,true);}
+  else if(mode==='gap'){h+=gapLine(R)+(R.done?'':'<p class="small">'+(t.gaps.length>1?'Tippe eine Lücke an und gib ein, was hineingehört.':'Gib ein, was in die Lücke gehört.')+'</p>'+keypad(t.vars));}
+  else if(mode==='num'){h+='<div class="ansline numl'+(R.done?(R.ok?' ok':' badl'):'')+'"><span class="eqs">'+M(t.v+' =')+'</span><span class="tv">'+(R.num?esc(R.num):'<span class="ph2">Zahl</span>')+'</span>'+(R.done?'':'<span class="caret"></span>')+'</div>';if(!R.done)h+=numpad();}
+  else if(mode==='eq'){h+='<div class="opts two">'+[['äquivalent',1],['nicht äquivalent',0]].map(function(o){var cls=R.eqWrong===o[1]?' bad':'';return '<button class="opt big'+cls+'" data-a="eqpick" data-v="'+o[1]+'"'+(R.ack||R.done?' disabled':'')+'>'+o[0]+'</button>';}).join('')+'</div>';}
+  else if(mode==='mc'){h+='<div class="opts">'+mcOpts(R).map(function(o,i){var dead=R.dead.indexOf(i)>=0,cls=dead?' bad':'';if(R.done&&o.ok)cls=R.ok?' ok':' okline';
+      return '<button class="opt'+cls+'" data-a="pick" data-i="'+i+'"'+(dead||R.done?' disabled':'')+'>'+OC(o)+(R.done&&o.ok&&!R.ok?'<span class="tag">richtig wäre</span>':'')+(dead?'<span class="tag bad">deine Wahl</span>':'')+'</button>';}).join('')+'</div>';}
+  else if(mode==='select'){h+='<div class="selg">'+t.items.map(function(o,i){var on=R.sel.indexOf(i)>=0,bad=R.sbad.indexOf(i)>=0,cls=on?' sel':'';
+      if(R.done){if(o.ok)cls=on?' ok':' okline';else if(bad||on)cls=' bad';}else if(bad)cls+=' bad';
+      return '<button class="opt sitem'+cls+'" data-a="sel" data-i="'+i+'"'+(R.done?' disabled':'')+' aria-pressed="'+on+'"><span class="box2">'+(on?'✓':'')+'</span>'+M(o.m)+'</button>';}).join('')+'</div>';}
+  else if(mode==='match'){var inv={};for(var li in R.pairs)inv[R.pairs[li]]=+li;
+    var show=R.done?t.key.reduce(function(o,ri,li){o[li]=ri;return o;},{}):R.pairs,inv2={};for(var l2 in show)inv2[show[l2]]=+l2;
+    h+='<div class="matchg"><div class="mcol">'+t.L.map(function(o,i){var p=show[i],cls=p!==undefined?' c'+(i%4+1):'';if(R.mok[i])cls+=' ok';if(R.lsel===i)cls+=' sel';if(R.mbad.indexOf(i)>=0&&!R.done)cls+=' bad';
+        return '<button class="opt mitem'+cls+'" data-a="ml" data-i="'+i+'"'+(R.done||R.mok[i]?' disabled':'')+'><span class="mn">'+String.fromCharCode(65+i)+'</span>'+OC(o)+'</button>';}).join('')+'</div>'+
+      '<div class="mcol">'+t.R.map(function(o,j){var li=inv2[j],cls=li!==undefined?' c'+(li%4+1):'';if(li!==undefined&&R.mok[li])cls+=' ok';
+        return '<button class="opt mitem'+cls+'" data-a="mr" data-i="'+j+'"'+(R.done||(li!==undefined&&R.mok[li])?' disabled':'')+'>'+(li!==undefined?'<span class="mn">'+String.fromCharCode(65+li)+'</span>':'<span class="mn e"></span>')+OC(o)+'</button>';}).join('')+'</div></div>'+
+      (R.done?'':'<p class="small">Tippe links einen Eintrag an, dann rechts den passenden. Zum Ändern einfach neu zuordnen.</p>');}
+  else if(mode==='line'){h+='<p class="small">Tippe links in der Rechnung auf die <b>erste</b> falsche Zeile.</p>';}
+  h+='<div aria-live="polite" id="fbw">'+(R.fb?'<div class="fb '+R.fb.k+'">'+R.fb.h+'</div>':'')+'</div>';
+  if(R.ask)return h+askHTML(R);
+  if(R.done)return h+'<div class="actions"><button class="btn primary wide" data-a="next">'+nextLabel+'</button></div>';
+  if(R.ack)return h+'<div class="actions"><button class="btn primary wide" data-a="ack">Verstanden, weiter zu Teil 2</button></div>';
+  var hs=hintsOf(R),more=R.hints<hs.length,needCheck=mode==='term'||mode==='gap'||mode==='num'||mode==='select'||mode==='match';
+  h+='<div class="actions">';
+  if(!R.exam)h+=more?'<button class="btn" data-a="hint">'+(R.hints?'Nächster Tipp ('+(R.hints+1)+' von '+hs.length+')':'Tipp ('+hs.length+' verfügbar)')+'</button>':'<button class="btn" data-a="askreveal">Lösung zeigen</button>';
+  if(needCheck)h+='<button class="btn primary" data-a="check">Prüfen</button>';
+  h+='</div>';
+  if(!R.exam&&R.hints===0&&R.tries===0&&R.phase===0)h+='<p class="small">Ein Tipp kostet nichts. Ab dem zweiten Tipp oder nach einem Fehlversuch gibt es 5 statt 10 Punkte.</p>';
+  if(R.exam)h+='<p class="small">Im Check gibt es keine Tipps. Ein Fehlversuch beendet die Aufgabe.</p>';
+  return h;
+}
+function keypad(vars,arrows){
+  var v=vars.slice(0,4),rows=[v.concat(['(',')']).slice(0,6),['7','8','9','+','−','²'],['4','5','6','·',':','^'],['1','2','3','0',',','⌫']];
+  while(rows[0].length<6)rows[0].splice(rows[0].length-2,0,'');
+  var names={'·':'mal',':':'geteilt durch','−':'minus','+':'plus','⌫':'löschen','²':'hoch 2','^':'hoch','(':'Klammer auf',')':'Klammer zu',',':'Komma'};
+  return '<div class="kp" role="group" aria-label="Termtastatur">'+rows.map(function(r){return r.map(function(k){if(!k)return '<span></span>';var cls=/[a-z]/.test(k)?' var':/[+−·:()²^]/.test(k)?' op':k==='⌫'?' del':'';
+    return '<button class="key'+cls+'" data-a="key" data-k="'+k+'" aria-label="'+(names[k]||k)+'">'+(/[a-z]/.test(k)?'<i>'+k+'</i>':k==='^'?'x<sup>n</sup>':k)+'</button>';}).join('');}).join('')+(arrows?'<button class="key nav" data-a="key" data-k="◀" aria-label="Cursor nach links">◀</button><button class="key nav" data-a="key" data-k="▶" aria-label="Cursor nach rechts">▶</button>':'')+'</div>';
+}
+function numpad(){return '<div class="kp num">'+['7','8','9','4','5','6','1','2','3','−','0',',','⌫'].map(function(k){return '<button class="key'+(k==='⌫'?' del':'')+'" data-a="nkey" data-k="'+k+'">'+k+'</button>';}).join('')+'</div>';}
+function askHTML(R){
+  return '<div class="ask" role="alertdialog" aria-label="Lösung wirklich zeigen?"><h3>Bist du sicher?</h3><p>Für eine gezeigte Lösung gibt es keine Punkte, und die Aufgabe zählt nicht für das Schlüsselteil.</p>'+
+    '<p class="small"><b>Das kannst du vorher versuchen:</b></p><ul>'+(R.tries===0?'<li>Gib zuerst eine eigene Antwort ab. Die Rückmeldung sagt dir genau, was stimmt und was noch fehlt.</li>':'<li>Lies die letzte Rückmeldung genau: Welcher Teil deiner Antwort ist rot markiert?</li>')+
+    '<li>Lies die Tipps noch einmal in Ruhe und rechne den ersten Schritt auf einem Blatt.</li><li>Frage dich bei jedem Schritt: Welche Regel benutze ich?</li><li>Schau im Teil „1 Verstehen“ das Beispiel an.</li></ul>'+
+    '<div class="actions col"><button class="btn primary" data-a="askno">Ich versuche es noch einmal</button><button class="btn" data-a="tab" data-t="learn">Zum Beispiel</button><button class="btn danger" data-a="reveal">Lösung trotzdem zeigen</button></div></div>';
+}
+/* Ergebnis: eigene Antwort (rot, kommentiert) und Lösung */
+function resultHTML(R){
+  var t=R.task,h='';
+  if(!R.ok&&R.last)h+='<div class="own"><h3>Deine Antwort</h3>'+R.last.own+'<div class="owncom">'+R.last.h+'</div></div>';
+  else if(!R.ok)h+='<div class="own"><h3>Deine Antwort</h3><p>Du hast noch keine Antwort abgegeben. Versuche bei der nächsten Aufgabe zuerst einen eigenen Schritt.</p></div>';
+  h+='<div class="sol"><h3>'+(R.ok?'So kann man rechnen und begründen':'Richtige Lösung')+'</h3>'+solutionHTML(R)+'</div>';
+  return h;
+}
+function gapEffect(t,i,s){try{var vals=t.gaps.map(function(g,j){return j===i?(/\^$/.test(t.tpl.split('□')[j])?s:'('+s+')'):g.ans;});
+  var f=filledTpl(t,vals).split('='),L=pstr(P(f[0])),Rr=pstr(P(f[1]));
+  return 'Ausgerechnet steht dann links '+M(L)+', rechts aber '+M(Rr)+'. Die Seiten sind nicht gleich.';}catch(e){return 'Das passt nicht.';}}
+function filledTpl(t,vals){var i=0;return t.tpl.replace(/□/g,function(){var v=vals[i++];return v;});}
+function solutionHTML(R){
+  var t=R.task,k=t.kind,ok;
+  if(k==='term'){if(t.mode==='equiv')return '<p>Zum Beispiel: '+t.sols.map(function(s){return M(s);}).join(' oder ')+'. Jede Umformung mit einem Rechengesetz ist richtig.</p>';
+    return stepsHTML(t.term,t.steps.length?t.steps:[[t.sol||pstr(P(t.term)),'vereinfacht']]);}
+  if(k==='gap')return '<div class="bigterm sm">'+M(filledTpl(t,t.gaps.map(function(g){return '[2:'+g.ans+']';})))+'</div><ul class="whyl">'+t.gaps.map(function(g,i){return '<li>'+(t.gaps.length>1?'Lücke '+(i+1)+': ':'')+M(g.ans)+' – '+TX(g.why)+'</li>';}).join('')+'</ul>';
+  if(k==='mc'){ok=t.opts.filter(function(o){return o.ok;})[0];return '<p>Richtig ist: '+(ok.m?M(ok.m):TX(ok.t))+'</p>';}
+  if(k==='select')return '<p>Richtig sind: '+t.items.filter(function(o){return o.ok;}).map(function(o){return M(o.m);}).join(', ')+'.</p><ul class="whyl">'+t.items.filter(function(o){return !o.ok;}).map(function(o){return '<li>'+M(o.m)+' passt nicht: '+TX(o.why)+'</li>';}).join('')+'</ul>';
+  if(k==='match')return '<ul class="whyl">'+t.L.map(function(o,i){var r=t.R[t.key[i]];return '<li>'+OC(o)+' → '+(r.m?M(r.m):TX(r.t))+': '+TX(t.why[i])+'</li>';}).join('')+'</ul>';
+  if(k==='steps'){ok=t.errOpts.filter(function(o){return o.ok;})[0];return '<p><b>Der Fehler steckt in Zeile '+(t.bad+1)+':</b> '+TX(ok.t)+'</p>'+stepsHTML(t.start,t.steps);}
+  if(k==='counter'){if(t.eq)return '<p><b>Die Terme sind äquivalent.</b> '+TX(t.why)+'</p>';var ex=counterEx(t);
+    return '<p><b>Die Terme sind nicht äquivalent.</b> '+TX(t.why)+'</p><p>Gegenbeispiel: Für '+M(t.v+' = '+numStr(ex.v))+' ergibt Term 1 '+M(numStr(ex.a))+', Term 2 aber '+M(numStr(ex.b))+'.</p>';}
+  if(k==='sach'){ok=t.follow.opts.filter(function(o){return o.ok;})[0];return stepsHTML(t.term,t.steps)+'<p><b>Deutung:</b> '+(ok.m?M(ok.m):TX(ok.t))+'</p>';}
+  return '';
+}
+function counterEx(t){var c=[3,4,5,1,-1,6,-2,10,2];for(var i=0;i<c.length;i++){var o={};o[t.v]=c[i];var a=peval(P(t.t1),o),b=peval(P(t.t2),o);if(Math.abs(a-b)>1e-9)return {v:c[i],a:a,b:b};}return {v:0,a:0,b:0};}
+
+/* ---------- Fehlerdiagnose für Termeingaben (ohne Einsetzen) ---------- */
+function keyText(k){return k===''?'eine Zahl ohne Variable':'ein Summand mit '+M(k);}
+function varset(ex){return Object.keys(ex).filter(function(v){return ex[v]>0;}).sort().join(',');}
+function diagnose(R,ast,ip,tp,mode,src){
+  var t=R.task,out=[],chips=[],notes=[];
+  var trap=(t.traps||[]).filter(function(tr){try{return pequal(P(tr[0]),ip);}catch(e){return false;}})[0];
+  var simple=simplifiedCheck(ast).ok&&mode!=='factor'&&mode!=='power';
+  if(!simple)out.push('<p>'+(mode==='factor'||mode==='power'?'Rechnet man deinen Term aus':'Formt man deinen Term weiter um')+', ergibt sich '+M(pstr(ip))+'. Das passt nicht zu '+M(src)+'.</p>');
+  if(trap)out.push('<p class="trap">'+TX(trap[1])+'</p>');
+  var T={},U={};pterms(tp).forEach(function(x){T[mkey(x.ex)]=x;});pterms(ip).forEach(function(x){U[mkey(x.ex)]=x;});
+  var expl={};
+  pterms(ip).forEach(function(x){var k=mkey(x.ex),m=monoStr(x,true),cls='bad',lab='';
+    if(T[k]){if(qeq(T[k].c,x.c)){cls='ok';lab='stimmt';}else if(qeq(qneg(T[k].c),x.c)){lab='Vorzeichen';notes.push('Bei '+M(m)+' stimmt das Vorzeichen nicht.');}else{lab='Zahl davor';notes.push('Bei '+M(m)+' stimmt die Zahl davor (der Koeffizient) nicht.');}expl[k]=1;}
+    else{var same=Object.keys(T).filter(function(tk){return !U[tk]&&varset(T[tk].ex)===varset(x.ex)&&tk!=='';})[0];
+      if(same!==undefined&&k!==''){lab='Exponent';expl[same]=1;notes.push('Bei '+M(m)+' stimmt ein Exponent nicht. Überlege: Werden Exponenten hier addiert oder multipliziert?');}
+      else{lab='gehört nicht dazu';notes.push(M(m)+' gehört so nicht ins Ergebnis.');}}
+    chips.push('<span class="dchip '+cls+'">'+M(m)+'<small>'+lab+'</small></span>');});
+  var miss=Object.keys(T).filter(function(k){return !U[k]&&!expl[k];});
+  if(miss.length){var srcHasProd=/\)\s*\^?2|\)\s*\(/.test(src);
+    notes.push(miss.length===1?'Es fehlt '+keyText(miss[0])+'.':'Es fehlen noch '+miss.length+' Summanden: '+miss.map(keyText).join(', ')+'.');
+    if(srcHasProd&&miss.some(function(k){return k!==''&&(varset(T[k].ex).indexOf(',')>0||pdeg(T[k])===1);}))notes.push('Hast du **jeden** Summanden mit **jedem** multipliziert? Bei binomischen Formeln gehört das gemischte Glied dazu.');}
+  if(!pterms(ip).length)chips.push('<span class="dchip bad">'+M('0')+'<small>dein Term ergibt 0</small></span>');
+  var h='<p><b>Noch nicht richtig.</b> Dein Term ist nicht äquivalent zu '+M(src)+'.</p>'+out.join('');
+  if(chips.length)h+='<div class="dchips" aria-label="Deine Summanden geprüft">'+chips.join('')+'</div>';
+  var bold=function(n){return n.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');};
+  if(notes.length)h+='<ul class="dnotes">'+(trap?notes.slice(0,2):notes).map(function(n){return '<li>'+bold(n)+'</li>';}).join('')+'</ul>';
+  return h;
+}
+
+/* ---------- Prüfen ---------- */
+function setFb(R,k,h){R.fb={k:k,h:h};}
+function fail(R,msg,own){R.tries++;R.err=true;S.streak=0;setFb(R,'bad',msg);R.last={own:own||'',h:msg};if(R.exam)finish(R,false,false);}
+function info(R,msg){setFb(R,'info',msg);}
+function termTarget(R){var t=R.task;return t.kind==='steps'?t.start:t.term;}
+function termModeOf(R){var t=R.task;return t.kind==='term'?t.mode:t.kind==='steps'?'free':'simplify';}
+function checkTermInput(R){
+  var t=R.task,s=R.keys.join(''),ast,ip,mode=termModeOf(R),src=termTarget(R);
+  if(!R.keys.length){info(R,'Tippe zuerst deinen Term ein.');return false;}
+  try{ast=parse(s);ip=polyOf(ast);}catch(e){info(R,esc(e.message));return false;}
+  var own='<div class="ownline">'+M(s)+'</div>';
+  if(mode==='equiv'||mode==='free'){var ex=(t.exclude||[]).concat([[src,'Das ist der Ausgangsterm. Forme ihn mit einer Regel um.']]).filter(function(e){return normStr(e[0])===normStr(s);})[0];if(ex){info(R,TX(ex[1]));return false;}}
+  var tp=P(src);
+  if(!pequal(ip,tp)){fail(R,diagnose(R,ast,ip,tp,mode,src),own);return false;}
+  var fc={ok:true};
+  if(mode==='factor')fc=factorCheck(ast);else if(mode==='power')fc=powerCheck(ast);else if(mode==='simplify')fc=simplifiedCheck(ast);
+  if(!fc.ok){var w=fc.why==='more'?'Du kannst noch mehr ausklammern: Auch '+M(fc.more)+' steckt in allen Summanden der Klammer.':esc(WHY[fc.why]).replace(/a²/g,M('a^2')).replace(/3²/g,M('3^2'));
+    info(R,'<b>Richtig umgeformt, aber noch nicht fertig.</b> '+w);return false;}
+  return true;
+}
+function finish(R,ok,revealed){
+  R.done=true;R.ok=ok;R.revealed=!!revealed;R.ask=false;R.ack=false;
+  if(R.exam){var E=S.exam;if(ok){E.score++;S.xp+=3;setFb(R,'ok','<span class="pts">+3</span><b>Richtig!</b>');}E.res[E.i]=ok?'ok1':'rev';return;}
+  var rd=S.round;
+  if(ok){var first=!R.err&&R.hintsTot<=1,pts=first?10:5;S.xp+=pts;S.solved++;if(first){S.streak++;if(S.streak>S.best)S.best=S.streak;}else S.streak=0;
+    rd.res[rd.i]=first?'ok1':'ok';setFb(R,'ok','<span class="pts">+'+pts+'</span><b>Richtig!</b> '+(R.fb&&R.fb.k==='ok'&&R.fb.keep?R.fb.h:''));}
+  else{S.streak=0;rd.res[rd.i]='rev';setFb(R,'info','Lies die Lösung und vergleiche sie mit deiner Antwort. Die nächste Aufgabe schaffst du selbst.');}
+  checkBadges();
+}
+function nextPhase(R,msg){R.phase++;R.hints=0;R.dead=[];R.fb={k:'ok',h:msg};R.ack=false;}
+function ownOpt(o){return '<div class="ownline">'+OC(o)+'</div>';}
+function act(a,el){
+  var R=curR();if(!R)return;var t=R.task,mode=modeOf(R);
+  if(R.done&&a!=='next'){if(a==='key'||a==='nkey')return;}
+  if(a==='key'){var k=el.dataset.k;
+    if(mode==='gap'){var g=R.gaps[R.gi];if(R.gok[R.gi])return;if(k==='⌫')g.pop();else if(g.length<12)g.push(k);R.gbad=R.gbad.filter(function(x){return x!==R.gi;});}
+    else{var cu=curOf(R);if(k==='◀'){R.cur=Math.max(0,cu-1);}else if(k==='▶'){R.cur=Math.min(R.keys.length,cu+1);}
+      else if(k==='⌫'){if(cu>0){R.keys.splice(cu-1,1);R.cur=cu-1;}}else if(R.keys.length<48){R.keys.splice(cu,0,k);R.cur=cu+1;}}
+    R.fb=null;}
+  else if(a==='nkey'){var n=el.dataset.k;if(n==='⌫')R.num=R.num.slice(0,-1);else if(n==='−'){if(R.num==='')R.num='−';}else if(n===','){if(/\d$/.test(R.num)&&R.num.indexOf(',')<0)R.num+=',';}else if(R.num.length<6)R.num+=n;R.fb=null;}
+  else if(a==='gap'){R.gi=+el.dataset.i;}
+  else if(a==='cur'){R.cur=+el.dataset.i;}
+  else if(a==='curend'){R.cur=R.keys.length;}
+  else if(a==='check')doCheck(R,mode);
+  else if(a==='eqpick'){var v=+el.dataset.v;
+    if(v===t.eq){nextPhase(R,'<b>Richtig:</b> Die Terme sind '+(t.eq?'äquivalent.':'<b>nicht</b> äquivalent.'));}
+    else{R.eqWrong=v;var msg=t.eq?'<b>Nicht richtig.</b> Die Terme sind <b>äquivalent</b>. '+TX(t.why)+' Man kann Term 1 also mit einem Rechengesetz in Term 2 umformen. Dann haben beide für <b>jede</b> Zahl denselben Wert.'
+        :'<b>Nicht richtig.</b> Die Terme sind <b>nicht</b> äquivalent. '+TX(t.why)+' Dass zwei Terme ähnlich aussehen oder für eine Zahl denselben Wert haben, reicht nicht.';
+      fail(R,msg,'<div class="ownline">Du hast „'+(v?'äquivalent':'nicht äquivalent')+'“ gewählt.</div>');if(!R.exam)R.ack=true;}}
+  else if(a==='ack'){var wasEq=t.eq;R.eqWrong=null;nextPhase(R,'Jetzt '+(wasEq?'begründest':'zeigst')+' du es selbst.');R.fb={k:'info',h:R.fb.h};}
+  else if(a==='pick'){var i=+el.dataset.i,op=mcOpts(R)[i];
+    if(op.ok){
+      if(t.kind==='steps'){nextPhase(R,'<b>Richtig erklärt.</b> Jetzt verbessere die Zeile.');}
+      else{var ex='';if(t.kind==='counter'&&t.law===3&&i===2)ex='Zusammenfassen gleichartiger Summanden beruht auf dem Distributivgesetz: '+M('3x + 2x = (3 + 2)x')+'.';
+        R.fb={k:'ok',h:ex,keep:!!ex};finish(R,true);}}
+    else{R.dead.push(i);fail(R,'<b>Nicht richtig.</b> '+TX(op.why||'Das passt nicht.'),ownOpt(op));}}
+  else if(a==='sel'){var si=+el.dataset.i,p=R.sel.indexOf(si);if(p>=0)R.sel.splice(p,1);else R.sel.push(si);R.sbad=R.sbad.filter(function(x){return x!==si;});R.fb=null;}
+  else if(a==='ml'){var li=+el.dataset.i;R.lsel=li;R.mbad=R.mbad.filter(function(x){return x!==li;});}
+  else if(a==='mr'){var rj=+el.dataset.i;if(R.lsel===null){info(R,'Tippe zuerst links einen Eintrag an.');}
+    else{for(var q in R.pairs)if(R.pairs[q]===rj&&!R.mok[q])delete R.pairs[q];R.pairs[R.lsel]=rj;
+      var nx=null;for(var z=0;z<t.L.length;z++)if(R.pairs[z]===undefined){nx=z;break;}R.lsel=nx;R.fb=null;}}
+  else if(a==='line'){var ln=+el.dataset.i;R.line=ln;
+    if(ln===t.bad){S.found++;nextPhase(R,'<b>Richtig erkannt:</b> In Zeile '+(ln+1)+' steckt der Fehler.');}
+    else fail(R,ln<t.bad?'<b>Nicht richtig.</b> Zeile '+(ln+1)+' ist richtig umgeformt. Prüfe die Zeilen darunter.':'<b>Nicht richtig.</b> Zeile '+(ln+1)+' folgt richtig aus der Zeile davor. Der Fehler passiert schon <b>früher</b>.','<div class="ownline">Du hast Zeile '+(ln+1)+' gewählt.</div>');}
+  else if(a==='hint'){var hs=hintsOf(R);if(R.hints<hs.length){R.hints++;R.hintsTot++;}}
+  else if(a==='askreveal')R.ask=true;
+  else if(a==='askno')R.ask=false;
+  else if(a==='reveal'){if(t.kind==='sach'&&R.phase===0)R.term0=null;finish(R,false,true);}
+  else if(a==='next'){nextTask();return;}
+  save();rerender();
+  if(a==='check'||a==='pick'||a==='eqpick'||a==='line'||a==='reveal'){var f=document.getElementById(R.done&&!R.ok?'body':'fbw')||document.getElementById('fbw');if(R.done&&!R.ok){var o=document.querySelector('.own');if(o&&o.scrollIntoView)o.scrollIntoView({block:'start',behavior:'smooth'});}else if(f&&f.scrollIntoView)f.scrollIntoView({block:'nearest',behavior:'smooth'});}
+}
+function doCheck(R,mode){
+  var t=R.task;
+  if(mode==='term'){if(!checkTermInput(R))return;
+    if(t.kind==='sach'){R.term0=R.keys.join('');nextPhase(R,'<b>Richtig!</b> Jetzt deute dein Ergebnis.');}
+    else finish(R,true);return;}
+  if(mode==='num'){if(!/^−?\d+(,\d+)?$/.test(R.num)){info(R,'Tippe zuerst eine Zahl ein.');return;}
+    var v=parseFloat(R.num.replace(',','.').replace('−','-')),o={};o[t.v]=v;var x=peval(P(t.t1),o),y=peval(P(t.t2),o),sh=M(t.v+' = '+R.num);
+    if(Math.abs(x-y)>1e-9){R.fb={k:'ok',keep:1,h:'Für '+sh+' ergibt Term 1 '+M(numStr(x))+' und Term 2 '+M(numStr(y))+'. Die Werte sind verschieden. Damit ist gezeigt: Die Terme sind nicht äquivalent.'};finish(R,true);}
+    else fail(R,'Für '+sh+' haben beide Terme den Wert '+M(numStr(x))+'. Das ist kein Gegenbeispiel. Und Vorsicht: Es beweist auch <b>nicht</b>, dass die Terme äquivalent sind. Probiere eine andere Zahl.','<div class="ownline">'+sh+'</div>');
+    return;}
+  if(mode==='gap'){var bad=[],msgs=[];
+    for(var i=0;i<t.gaps.length;i++){if(R.gok[i])continue;var s=R.gaps[i].join('');if(!s){R.gi=i;info(R,'Fülle zuerst '+(t.gaps.length>1?'alle Lücken':'die Lücke')+'.');return;}
+      var okg=false;try{okg=pequal(P(s),P(t.gaps[i].ans));}catch(e){info(R,(t.gaps.length>1?'Lücke '+(i+1)+': ':'')+esc(e.message));return;}
+      if(okg)R.gok[i]=true;else{bad.push(i);msgs.push((t.gaps.length>1?'<b>Lücke '+(i+1)+'</b> mit '+M(s)+': ':'Mit '+M(s)+': ')+gapEffect(t,i,s)+'<br><span class="small2">Überlege: '+TX(t.gaps[i].why)+'</span>');}}
+    if(!bad.length){finish(R,true);return;}
+    R.gbad=bad;R.gi=bad[0];
+    fail(R,'<b>Noch nicht richtig.</b>'+(t.gaps.length>1&&bad.length<t.gaps.length?' Die grünen Lücken stimmen.':'')+'<ul class="dnotes">'+msgs.map(function(m){return '<li>'+m+'</li>';}).join('')+'</ul>','<div class="ownline">'+M(filledTpl(t,R.gaps.map(function(g,i){return g.length?'['+(R.gok[i]?2:3)+':'+g.join('')+']':'□';})))+'</div>');
+    return;}
+  if(mode==='select'){if(!R.sel.length){info(R,'Tippe zuerst die passenden Einträge an.');return;}
+    var wrong=R.sel.filter(function(i){return !t.items[i].ok;}),miss=t.items.filter(function(o,i){return o.ok&&R.sel.indexOf(i)<0;}).length;
+    if(!wrong.length&&!miss){finish(R,true);return;}
+    var own='<div class="ownline">'+R.sel.map(function(i){return M(t.items[i].m);}).join(', ')+'</div>';
+    var ms=wrong.map(function(i){return '<li>'+M(t.items[i].m)+' passt nicht: '+TX(t.items[i].why)+'</li>';});
+    if(miss)ms.push('<li>'+(miss===1?'Ein passender Eintrag fehlt noch.':'Es fehlen noch '+miss+' passende Einträge.')+'</li>');
+    R.sbad=wrong.slice();R.sel=R.sel.filter(function(i){return t.items[i].ok;});
+    fail(R,'<b>Noch nicht ganz.</b>'+(R.sel.length?' Deine übrigen Auswahlen stimmen.':'')+'<ul class="dnotes">'+ms.join('')+'</ul>',own);return;}
+  if(mode==='match'){for(var l=0;l<t.L.length;l++)if(R.pairs[l]===undefined){info(R,'Ordne zuerst jedem Eintrag links etwas zu.');return;}
+    var wr=[];t.L.forEach(function(o,li){if(R.pairs[li]===t.key[li])R.mok[li]=1;else wr.push(li);});
+    if(!wr.length){finish(R,true);return;}
+    var own2='<ul class="whyl">'+t.L.map(function(o,li){var r=t.R[R.pairs[li]];return '<li class="'+(R.mok[li]?'okc':'badc')+'">'+OC(o)+' → '+(r.m?M(r.m):TX(r.t))+'</li>';}).join('')+'</ul>';
+    var ms2=wr.map(function(li){var o=t.L[li],r=t.R[R.pairs[li]];return '<li>'+OC(o)+' passt nicht zu '+(r.m?M(r.m):TX(r.t))+'. Denk daran: '+TX(t.why[li])+'</li>';});
+    wr.forEach(function(li){delete R.pairs[li];});R.mbad=wr;R.lsel=wr[0];
+    fail(R,'<b>'+(t.L.length-wr.length)+' von '+t.L.length+' Zuordnungen stimmen.</b> Die grünen bleiben stehen.<ul class="dnotes">'+ms2.join('')+'</ul>',own2);return;}
+}
+function nextTask(){
+  if(S.ui.view==='exam'){var E=S.exam;E.i++;if(E.i>=E.tasks.length){E.over=true;if(E.score>S.examBest)S.examBest=E.score;checkBadges();}else E.R=newR(E.tasks[E.i],true);save();render();scrollTo(0,0);return;}
+  var rd=S.round;rd.i++;
+  if(rd.i>=per(rd.lv)){rd.over=true;var okn=rd.res.filter(function(r){return r!=='rev';}).length,p=sp(rd.st),before=p.lv[rd.lv];
+    if(okn>p.lv[rd.lv])p.lv[rd.lv]=okn;if(before<need(rd.lv)&&okn>=need(rd.lv)){S.xp+=20;toast('Schlüsselteil gefunden! +20 Punkte');}checkBadges();}
+  else rd.R=newR(rd.tasks[rd.i],false);
+  save();renderPractice();scrollTo(0,0);
+}
+function rerender(){if(S.ui.view==='exam')renderExam();else renderPractice();var c=document.querySelector('.ansline .caret');if(c&&c.scrollIntoView)c.scrollIntoView({block:'nearest',inline:'nearest'});}
+
+/* ---------- Schulaufgaben-Check (Tresor) ---------- */
+function renderExam(){
+  var E=S.exam;if(!E){E=S.exam={tasks:examTasks(),i:0,score:0,res:[],over:false,R:null};E.R=newR(E.tasks[0],true);save();}
+  var h=topbar('Schulaufgaben-Check','Sekretariat · Generalprobe · ohne Tipps · ein Versuch','<span class="score">'+E.score+' / '+E.tasks.length+'</span>');
+  h+='<div class="rbar wide">'+E.tasks.map(function(_,i){var r=E.res[i];return '<i class="'+(r==='ok1'?'f':r==='rev'?'x':i===E.i&&!E.over?'c':'')+'"></i>';}).join('')+'</div>';
+  if(E.over){var msg=E.score>=9?'Hervorragend. Du bist bereit für die Schulaufgabe.':E.score>=7?'Gut. Schau dir die Aufgaben mit Fehlern noch einmal in den Räumen an.':'Übe in den Räumen noch einmal, dann öffne den Tresor erneut.';
+    h+='<div class="endbox"><p class="big">'+E.score+' von 10</p><p>'+msg+'</p><ul class="reslist">'+E.tasks.map(function(t,i){return '<li class="'+E.res[i]+'"><span>'+(E.res[i]==='ok1'?'✓':'✗')+'</span>'+(i+1)+'. '+KINDN[t.kind]+(t.kind==='term'||t.kind==='sach'?'':' <em>Begründen</em>')+'</li>';}).join('')+'</ul><p class="small">Bestwert: '+S.examBest+' von 10</p><div class="actions"><button class="btn" data-a="home">Zur Übersicht</button><button class="btn primary" data-a="examnew">Neuer Check</button></div></div>';
+    app.innerHTML=h;return;}
+  var R=E.R,isR=R.task.kind!=='term';
+  h+='<div class="rhead"><span class="small">Aufgabe '+(E.i+1)+' von 10 · <b>'+(isR?'Begründen und erklären':'Rechnen')+'</b> · '+KINDN[R.task.kind]+'</span></div>';
+  h+='<div id="body">'+taskHTML(R,E.i===9?'Zur Auswertung':'Nächste Aufgabe')+'</div>';
+  app.innerHTML=h;
+}
+
+/* ---------- Ereignisse ---------- */
+function onClick(ev){
+  var el=ev.target.closest('[data-a]');if(!el)return;var a=el.dataset.a;
+  if(a==='closehelp'){if(ev.target.closest('[data-stop]')&&!ev.target.closest('[data-force]'))return;help=null;render();return;}
+  if(a==='help'){help=el.dataset.h;render();return;}
+  if(a==='home'){S.ui={view:'home'};save();render();scrollTo(0,0);return;}
+  if(a==='reset'){resetAsk=true;render();return;}
+  if(a==='resetno'){resetAsk=false;render();return;}
+  if(a==='resetyes'){resetAsk=false;S=fresh();save();render();toast('Fortschritt gelöscht');return;}
+  if(a==='open'){var st=+el.dataset.st;S.ui={view:'room',st:st,tab:sp(st).learned?'practice':'learn',lv:firstOpen(st),learn:{s:0,step:0,pick:null}};save();render();scrollTo(0,0);return;}
+  if(a==='resume'){S.ui={view:'room',st:S.round.st,tab:'practice',lv:S.round.lv,learn:{s:0,step:0,pick:null}};save();render();return;}
+  if(a==='tab'){S.ui.tab=el.dataset.t;if(S.ui.tab==='practice'){sp(S.ui.st).learned=1;if(S.round&&S.round.R)S.round.R.ask=false;}if(S.ui.view!=='room'){S.ui.view='room';}save();render();scrollTo(0,0);return;}
+  if(a==='lv'){var l=+el.dataset.l;if(l!==S.ui.lv){S.ui.lv=l;if(S.round&&S.round.st===S.ui.st&&S.round.lv!==l)S.round=null;}save();renderPractice();return;}
+  if(a==='golv'){S.ui.lv=+el.dataset.l;S.round=null;save();renderPractice();scrollTo(0,0);return;}
+  if(a==='slide'){S.ui.learn={s:+el.dataset.s,step:0,pick:null};save();renderLearn();scrollTo(0,0);return;}
+  if(a==='nextstep'){S.ui.learn.step++;save();renderLearn();return;}
+  if(a==='cpick'){S.ui.learn.pick=+el.dataset.i;save();renderLearn();return;}
+  if(a==='exam'){S.ui={view:'exam'};if(S.exam&&S.exam.over)S.exam=null;save();render();scrollTo(0,0);return;}
+  if(a==='examnew'){S.exam=null;save();render();scrollTo(0,0);return;}
+  if(S.ui.view==='room'&&S.ui.tab==='practice'||S.ui.view==='exam')act(a,el);
+}
+function firstOpen(st){var p=sp(st);for(var i=0;i<3;i++)if(p.lv[i]<need(i))return i;return 2;}
+function onInput(ev){var el=ev.target;if(el.dataset.sq){R0['sq'+el.dataset.sq]=+el.value;var y=scrollY,id=el.id;if(S.ui.view==='room'&&S.ui.tab==='learn')renderLearn();else rerender();scrollTo(0,y);var e=document.getElementById(id);if(e)e.focus();}}
+function onKey(ev){
+  if(help||ev.ctrlKey||ev.metaKey||ev.altKey)return;
+  var inP=S.ui.view==='exam'||(S.ui.view==='room'&&S.ui.tab==='practice'&&S.round&&!S.round.over);if(!inP)return;
+  var R=curR();if(!R)return;var mode=modeOf(R),k=ev.key;
+  if(k==='Enter'){if(document.activeElement&&document.activeElement.tagName==='BUTTON')return;
+    if(R.done){ev.preventDefault();act('next',null);return;}
+    if(mode==='term'||mode==='num'||mode==='gap'){ev.preventDefault();act('check',null);}return;}
+  if(R.done)return;
+  var map={'*':'·','/':':','-':'−','.':',','Backspace':'⌫','ArrowLeft':'◀','ArrowRight':'▶'};
+  if(mode==='term'&&(k==='Home'||k==='End')){ev.preventDefault();R.cur=k==='Home'?0:R.keys.length;save();rerender();return;}if(map[k])k=map[k];var fake={dataset:{k:k}};
+  if(mode==='num'){if(/^[0-9,−⌫]$/.test(k)){ev.preventDefault();act('nkey',fake);}return;}
+  if(mode!=='term'&&mode!=='gap')return;
+  if(/^[0-9,+−·:()²^⌫]$/.test(k)||(mode==='term'&&(k==='◀'||k==='▶'))||R.task.vars.indexOf(k)>=0){ev.preventDefault();act('key',fake);}
+}
+function boot(){
+  app=document.getElementById('app');S=load();
+  if(S.ui.view==='room'&&!S.ui.learn)S.ui.learn={s:0,step:0,pick:null};
+  document.addEventListener('click',onClick);document.addEventListener('input',onInput);document.addEventListener('keydown',onKey);
+  render();
+}
+
+boot();
+</script>
+
+</body></html>
